@@ -2,6 +2,8 @@
 (FEAT-236 XC-10). Every test plants one difference that READER-13 or Android's tools could bring."""
 
 import importlib.util
+import struct
+import zlib
 from pathlib import Path
 
 import pytest
@@ -39,8 +41,11 @@ def test_FEAT236_XC10_TC65_a_correct_pair_says_what_was_compared_and_what_is_oth
     assert "is the real app" not in said
 
 
-def resources(more=(), package=None, texts=(), **files):
-    return {**built.resources_of(TEST, more, package, texts)[0], **files}
+def resources(more=(), package=None, texts=(), dense=None, files=None):
+    return {**built.resources_of(TEST, more, package, texts, dense)[0], **(files or {})}
+
+
+ICON, MARK = FILES["res/d.xml"], FILES["res/m.xml"]
 
 
 @pytest.mark.parametrize(
@@ -87,6 +92,27 @@ def resources(more=(), package=None, texts=(), **files):
             {"res/e.xml": built.binary_xml(NUMBER["mipmap/ic_launcher"])},
             "xml/share_paths",
         ),
+        (
+            {"assets/dexopt/baseline.prof": built.hints(CODE) + b"more words"},
+            "assets/dexopt/baseline.prof is not the same",
+        ),
+        ({"res/d.xml": ICON + b"more words"}, "the icon of the TEST app is not its"),
+        ({"res/d.xml": ICON.replace(b"layer-list", b"more-words")}, "'more-words'"),
+        ({"res/m.xml": MARK + b"more words"}, "the mark on the icon is not its"),
+        ({"res/m.xml": MARK.replace(b"viewportWidth", b"and-more-word")}, "'and-more-word'"),
+        ({"res/m.xml": b"no drawing"}, "the mark on the icon is not its"),
+        (
+            resources(dense={"drawable/ic_launcher_mark_test": "res/more.xml"}, files={"res/more.xml": b"more words"}),
+            "the mark on the icon has 2 files",
+        ),
+        (
+            resources(dense={"drawable/ic_launcher_monochrome": "res/more.png"}, files={"res/more.png": b"more words"}),
+            "drawable/ic_launcher_monochrome has more files than in the real app",
+        ),
+        (
+            {"res/b.png": b"more words"},
+            "the file of drawable/ic_launcher_monochrome that nothing uses holds words",
+        ),
     ],
 )
 def test_FEAT236_XC10_TC65_every_other_file_of_the_pair_is_compared(
@@ -96,6 +122,124 @@ def test_FEAT236_XC10_TC65_every_other_file_of_the_pair_is_compared(
     the real app. Now the differing name is printed."""
     good, out = tell(tmp_path, capsys, change=change)
     assert not good and said in out, out
+
+
+def hide(drawing, more):
+    """This text behind the last word of a binary XML file, with every length right, so that Android reads the file as before."""
+    more += bytes(-len(more) % 4)
+    words, whole = struct.unpack_from("<I", drawing, 12)[0], len(drawing) + len(more)
+    head = drawing[:4] + struct.pack("<I", whole) + drawing[8:12] + struct.pack("<I", words + len(more))
+    return head + drawing[16 : 8 + words] + more + drawing[8 + words :]
+
+
+@pytest.mark.parametrize("more", ["a hidden sentence".encode("utf-16-le"), b"key\0is\0abcd", b"hidden"])
+@pytest.mark.parametrize(
+    "file, said",
+    [
+        ("res/d.xml", "the icon of the TEST app is not its source: it also holds"),
+        ("res/m.xml", "the mark on the icon is not its source: it also holds"),
+        ("res/b.png", "that nothing uses holds words"),
+    ],
+)
+def test_FEAT236_XC10_TC65_no_word_hides_between_zero_bytes(tmp_path, capsys, file, said, more):
+    """READER-25: a sentence in UTF-16 and short words between zero bytes were accepted in each of these files."""
+    small = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108000000003a7e9b55")
+    change = {file: small + more if file.endswith("png") else hide(FILES[file], more)}
+    good, out = tell(tmp_path, capsys, change=change)
+    assert not good and said in out, out
+
+
+def element(drawing, old, new):
+    """The same file, and the element with the name number old has the name number new."""
+    at, out = struct.unpack_from("<H", drawing, 2)[0], bytearray(drawing)
+    while at < len(drawing):
+        kind, _, size = struct.unpack_from("<HHI", drawing, at)
+        if kind == 0x0102 and struct.unpack_from("<I", drawing, at + 20)[0] == old:
+            out[at + 20 : at + 24] = struct.pack("<I", new)
+        at += size
+    return bytes(out)
+
+
+def whole(drawing, more):
+    """One piece more at the end, and the length of the file says so."""
+    return drawing[:4] + struct.pack("<I", len(drawing) + len(more)) + drawing[8:] + more
+
+
+PIECE = struct.pack("<HHI", 0x0180, 8, 16) + b"\xde\xad\xbe\xef" * 2
+NAMES = {one: n for n, one in enumerate(check.sys.modules["compare_built_apps"].strings_of(MARK[8:]))}
+
+
+@pytest.mark.parametrize(
+    "drawing, said",
+    [
+        (MARK + PIECE, "something stands behind it"),
+        (b"\x03\0", "it is no drawing"),  # shorter than its own head
+        (whole(MARK, b"\x80\x01\x08\0\xff\xff\0\0"), "it is no drawing"),  # a piece longer than the file
+        (element(MARK, NAMES["path"], 99), "it is no drawing"),  # a word that is not there
+        (MARK.replace(b"path\0", b"evil\0"), "it also holds 'evil'"),  # too short for the search
+        (element(MARK, NAMES["path"], NAMES["vector"]), "it is made of"),  # only words of the source
+        (whole(MARK, b"\x04\x01" + PIECE[2:]), "it is made of"),  # a kind of piece that no drawing has
+    ],
+)
+def test_FEAT236_XC10_TC65_the_mark_is_made_as_its_source(drawing, said):
+    compare = check.sys.modules["compare_built_apps"]
+    assert compare.not_from(compare.MARK_SOURCE, MARK) is None
+    assert said in compare.not_from(compare.MARK_SOURCE, drawing)
+
+
+def test_FEAT236_XC10_TC65_what_stands_beside_a_known_word_makes_no_new_one():
+    compare = check.sys.modules["compare_built_apps"]
+    assert compare.words_in(b"abc\0path\0def", {"path"}) == set()
+    assert compare.words_in(b"abc\0def", {"path"}) == {"abcdef"}
+
+
+@pytest.mark.parametrize("level", ["78da6360000000020001", "789c6360000000020001"])
+def test_FEAT236_XC10_TC65_the_smallest_picture_in_the_place_of_the_unused_one_passes(tmp_path, capsys, level):
+    """One grey point, packed in two ways: its parts have names, and a byte beside a name can look like a letter."""
+    packed = b"IDAT" + bytes.fromhex(level)
+    picture = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108000000003a7e9b550000000a") + packed
+    picture += struct.pack(">I", zlib.crc32(packed)) + bytes.fromhex("0000000049454e44ae426082")
+    good, out = tell(tmp_path, capsys, change={"res/b.png": picture})
+    assert good, out
+
+
+def whole_pair(mine=(), yours=(), files=None, dense=None):
+    """What is refused between the resources of both apps, with these values more in the real app and in the TEST app."""
+    compare = check.sys.modules["compare_built_apps"]
+    both = [built.resources_of(REAL, mine, dense=dense)[0], built.resources_of(TEST, yours, dense=dense)[0]]
+    tables = [compare.Table(one.pop("resources.arsc")) for one in both]
+    return compare.resource_differences(*tables, *({**one, **(files or {})} for one in both))[0]
+
+
+def test_FEAT236_XC10_TC65_the_icon_and_its_forms_are_looked_at_in_both_apps():
+    mark, one_colour = "drawable/ic_launcher_mark_test", "drawable/ic_launcher_monochrome"
+    assert whole_pair() == []
+    assert f"resources.arsc: the real app has {mark}" in whole_pair(mine={mark: "res/m.xml"})
+    assert whole_pair(yours={one_colour: None}) == [], "Android's tool can also leave the unused form out"
+    assert "the mark on the icon is not its source: it is no drawing" in " ".join(whole_pair(yours={mark: "#FFFFFF"}))
+    picture = {"mipmap/ic_launcher": "res/old.png"}  # a picture for older phones stands beside the drawing
+    assert whole_pair(dense=picture, files={"res/old.png": b"the same picture"}) == []
+
+
+def test_FEAT236_XC10_TC67_the_start_and_the_end_of_the_hints_are_compared_too(tmp_path, capsys):
+    place, good = "assets/dexopt/baseline.prof", built.hints(CODE)
+    for other in (b"PRO" + good[3:], good[:-2]):  # another start; an end that is cut off
+        fine, out = tell(tmp_path, capsys, change={place: other})
+        assert not fine and f"{place} is not the same" in out, out
+    text = zlib.decompress(good[17:])
+    less = zlib.compress(text, 0)  # another sum can need more or less room when it is packed
+    fine, out = tell(tmp_path, capsys, change={place: good[:9] + struct.pack("<2I", len(text), len(less)) + less})
+    assert fine, out
+
+
+def test_FEAT236_XC10_TC65_a_real_file_of_android_holds_no_chance_word():
+    """The icon that GitHub built for the released app, and the same one with every other number that Android can give."""
+    compare = check.sys.modules["compare_built_apps"]
+    for name, source in (("released icon", 0), ("real icon", 0), ("test icon", 1)):
+        for n in range(0x200):
+            number = {one: 0x7F060000 + 0x10000 * (n % 4) + n for one in built.ICON_FILES[name]["numbers"]}
+            assert compare.not_from(compare.ICON_SOURCES[source][1], built.icon_file(name, number, compare.MARK)) is None, (name, n)
+    assert compare.not_from(compare.MARK_SOURCE, MARK) is None
 
 
 def test_FEAT236_XC10_TC65_the_parts_of_the_manifest_are_compared(tmp_path):

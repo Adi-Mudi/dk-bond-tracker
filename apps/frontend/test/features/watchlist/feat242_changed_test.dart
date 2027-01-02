@@ -257,6 +257,44 @@ void main() {
     expect(find.text('You changed 1 detail'), findsOne);
   });
 
+  test('FEAT242 XC19 TC155 capital letters count in every other box', () {
+    final small = <Fact, Object>{
+      for (final fact in Fact.values)
+        if ((fact, siteValue(fact, site)) case (
+          != Fact.company,
+          final String told,
+        ))
+          fact: told.toUpperCase(),
+      Fact.rating: (grade: 'aa-', agency: care),
+    };
+    expect(small.keys, {
+      Fact.rating,
+      Fact.payoutCycle,
+      Fact.issuerType,
+      Fact.listingStatus,
+    });
+    for (final MapEntry(key: fact, :value) in small.entries) {
+      final own = OwnValues.none.put(fact, value);
+      expect(isChanged(fact, site, own), isTrue, reason: fact.name);
+    }
+  });
+
+  test('FEAT242 XC19 TC155 only capital letters of a name are looked past', () {
+    bool changed(String typed) =>
+        isChanged(Fact.company, site, OwnValues.none.put(Fact.company, typed));
+    expect(changed('EXAMPLE finance LIMITED'), isFalse);
+    for (final typed in [
+      'Example  Finance Limited',
+      'ExampleFinance Limited',
+      ' Example Finance Limited',
+      'Example Finance Limited ',
+      'Example Finance Ltd',
+      'Example Finance Limited.',
+    ]) {
+      expect(changed(typed), isTrue, reason: '"$typed"');
+    }
+  });
+
   testWidgets('FEAT242 XC19 TC156 a saved name in other capital letters', (
     tester,
   ) async {

@@ -21,6 +21,12 @@ Future<Identity> newIdentity([String address = 'IP:127.0.0.1']) async {
   return (certificate: '$certificate\n', both: both);
 }
 
+/// For an engine that reads no certificate: only the file is there.
+Future<List<int>> emptyIdentity(Directory folder) async {
+  File('${folder.path}/run/identity').createSync(recursive: true);
+  return const [];
+}
+
 /// Puts both where the engine reads them once; returns the certificate.
 Future<String> giveIdentity(Directory folder) async {
   final made = await newIdentity();

@@ -121,6 +121,8 @@ def whole(tmp_path):
         ("", 0, 1, "passed in round 1"),
         ("one port", 1, 1, "both apps name the same port"),
         ("foreign bond", 1, 1, "shows the bond of the other app"),
+        ("foreign bond, empty page", 1, 1, "shows the bond of the other app"),
+        ("empty pages", 1, 1, "gave no page with its own bond"),
         ("bond unseen", 1, 1, "never showed: EXAMPLE"),
         ("not saved", 1, 1, "never showed: All, 1 bond"),
         ("fault page", 1, 1, "never showed: Watchlist"),
@@ -150,6 +152,14 @@ def test_FEAT118_XC9_TC50_only_a_whole_round_passes(whole, fault, code, turns, w
     assert (ran.returncode, ran.stdout.count("=== round")) == (code, turns), ran.stdout + ran.stderr
     assert words in ran.stdout + ran.stderr
     assert ("passed" in ran.stdout) == (code == 0)
+
+
+@pytest.mark.parametrize("name", [TEST, REAL])
+def test_FEAT118_XC9_TC50_an_app_that_is_not_installed_ends_the_run(whole, name):
+    """An older app can still stand on the phone: a run that goes on would prove something about that one."""
+    ran = whole(f"no {name}")
+    assert ran.returncode != 0 and "INSTALL_FAILED" in ran.stdout
+    assert "=== round" not in ran.stdout
 
 
 @pytest.mark.parametrize("fault", ["", "one port"])
