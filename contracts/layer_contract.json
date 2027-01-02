@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.7+the-web-server-is-tornado",
+ "version": "1.2.8-dev.6+portfolio-and-goals",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -264,7 +264,7 @@
      "design/backend/service-layer-plan.json"
     ],
     "middleware_errors": "400 / 413 / 415 schema and size checks, 401 nonce guard, 429 rate group, 500 central handler — raised before or around the service, never by it",
-    "count": 68,
+    "count": 71,
     "methods": [
      {
       "service": "DashboardService",
@@ -313,7 +313,7 @@
       "method": "create_bond",
       "door": "POST /bonds (createBond)",
       "inputs": [
-       "body inline object (isin, amount, watchState, expectedYieldPercent, qty, broker)"
+       "body inline object (isin, amount, watchState, expectedYieldPercent, qty, broker, sourceNote, ownValues, confirmedRisk)"
       ],
       "output": "201 bond",
       "errors_raised": [
@@ -371,19 +371,38 @@
       "door": "POST /bonds/{bondId}/move (moveBond)",
       "inputs": [
        "bondId (path)",
-       "body inline object (target, quantity, amount, executionDate, brokerRef, goalId)"
+       "body inline object (target, quantity, amount, executionDate, brokerRef, goalId, creditDay, payouts, limitOverride)"
       ],
       "output": "200 bond",
       "errors_raised": [
        "NotFound → 404 notFound",
        "Conflict → 409 conflict / companyLimitExceeded",
-       "RuleViolated → 422 validationError",
-       "UpstreamFailed → 502 fetchFailed"
+       "RuleViolated → 422 validationError"
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes: holding + monthly_payment × N (payout schedule) + bond_position + watchlist_entry.moved_at + change_log (moved; limitOverride when acknowledged), one commit; holding / monthly_payment / bond_position written through PortfolioService",
-       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
+       "writes: holding + monthly_payment, one row for each old payout that the owner named (paid, or not for me) and none for a payout to come: planned payouts are worked out and never stored (D-01) + bond_position.goal_id when a goal is chosen + watchlist_entry.moved_at + change_log (moved, and paymentRecorded for each saved payout), one commit; holding and monthly_payment written through PortfolioService.add_bought",
+       "deletes the entries of the same ISIN at other brokers, with their kept answers, in the same commit (DBC-10); no website is asked (DBC-12)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "link_goal",
+      "door": "POST /bonds/{bondId}/goal (linkGoal)",
+      "inputs": [
+       "bondId (path)",
+       "body inline object (goalId)"
+      ],
+      "output": "200 bond",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "Conflict → 409 conflict",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: bond_position.goal_id only, filled once (no change_log: goals are not position actions)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -636,6 +655,7 @@
       "output": "200 sync-result",
       "errors_raised": [
        "NotFound → 404 notFound",
+       "RuleViolated → 422 validationError",
        "UpstreamFailed → 502 fetchFailed"
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
@@ -684,6 +704,27 @@
      },
      {
       "service": "PortfolioService",
+      "method": "get_planned_payouts",
+      "door": "GET /bonds/{bondId}/planned-payouts (getPlannedPayouts)",
+      "inputs": [
+       "bondId (path)",
+       "purchaseDate (query)",
+       "quantity (query)",
+       "creditDay (query)"
+      ],
+      "output": "200 planned-payouts",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
       "method": "get_payments",
       "door": "GET /bonds/{bondId}/payments (getPayments)",
       "inputs": [
@@ -707,10 +748,11 @@
       "door": "POST /bonds/{bondId}/payments (createPayment)",
       "inputs": [
        "bondId (path)",
-       "body inline object (month, amount, paid, tdsApplied, paymentType, cycleNumber)"
+       "body inline object (month, amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross, expectedNet, interest, principal, tds, creditDate, remarksChip, notForMe, note, exitDate, liquidationProceeds, exitReasonChip, exitRemark)"
       ],
       "output": "201 payment",
       "errors_raised": [
+       "NotFound → 404 notFound",
        "Conflict → 409 conflict",
        "RuleViolated → 422 validationError"
       ],
@@ -726,7 +768,7 @@
       "door": "PATCH /payments/{paymentId} (updatePayment)",
       "inputs": [
        "paymentId (path)",
-       "body inline object (amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross)"
+       "body inline object (amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross, expectedNet, interest, principal, tds, creditDate, remarksChip, note, exitDate, liquidationProceeds, exitReasonChip, exitRemark)"
       ],
       "output": "200 payment",
       "errors_raised": [
@@ -750,7 +792,7 @@
       ],
       "output": "200 portfolio-matrix",
       "errors_raised": [
-       "none (the service raises nothing; the edge answers 400, 429, 500, 401)"
+       "none (the service raises nothing; the edge answers 400, 500, 401)"
       ],
       "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
       "side_effects": [
@@ -788,7 +830,7 @@
       ],
       "output": "200 inline object (items, nextCursor, total, counts)",
       "errors_raised": [
-       "none (the service raises nothing; the edge answers 400, 429, 500, 401)"
+       "none (the service raises nothing; the edge answers 400, 500, 401)"
       ],
       "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
       "side_effects": [
@@ -861,11 +903,30 @@
       ],
       "output": "200 goal",
       "errors_raised": [
-       "NotFound → 404 notFound"
+       "NotFound → 404 notFound",
+       "RuleViolated → 422 validationError"
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
        "writes: goal only (archived flag)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "GoalsService",
+      "method": "restore_goal",
+      "door": "POST /goals/{goalId}/restore (restoreGoal)",
+      "inputs": [
+       "goalId (path)"
+      ],
+      "output": "200 goal",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: goal only (archived flag taken away)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -999,7 +1060,7 @@
       "method": "update_prefs",
       "door": "PATCH /prefs (updatePrefs)",
       "inputs": [
-       "body inline object (hideAmounts, startupHideAmounts, emailAddress, notificationRetentionDays, biometricLock, lockTimeout)"
+       "body inline object (hideAmounts, startupHideAmounts, emailAddress, notificationRetentionDays, biometricLock, lockTimeout, lockPauseMinutes, alertPayout, alertRating, alertSync, emailAlert, watchlistAutoDeleteDays, autoFetch)"
       ],
       "output": "200 prefs",
       "errors_raised": [

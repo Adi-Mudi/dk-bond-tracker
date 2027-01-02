@@ -31,7 +31,12 @@ EDGE = {
 BAD_REQUEST = ("validationError", 400, "Validation failed", "The request could not be read.")
 
 
+MOST_ERRORS = 50  # what the contract lets one answer name
+
+
 def problem(code: str, status: int, title: str, detail: str, errors: list[dict[str, str]] | None = None) -> Response:
+    if errors and len(errors) > MOST_ERRORS:
+        errors, detail = errors[:MOST_ERRORS], f"{detail} And {len(errors) - MOST_ERRORS} more."
     slug = re.sub("([A-Z])", lambda m: "-" + m[1].lower(), code)
     body = {
         "type": TYPE + slug,

@@ -2,8 +2,8 @@
   "id": "backend-api-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
-  "version": "1.4.8",
-  "versionNote": "long-answers-are-packed",
+  "version": "1.4.9",
+  "versionNote": "answers-that-never-come-are-out",
   "owner": "Claude (tech lead)",
   "updatedOn": "2027-01-01",
   "stage": 2,
@@ -361,7 +361,7 @@
     "S4-L4-6.6": {
       "title": "Rate limit",
       "status": "done (one justified deviation)",
-      "design": "22 operations can answer 429 rateLimited with Retry-After + X-RateLimit-Limit / Remaining / Reset (CR-API-01 added the headers to the shared response). Groups follow SEC-18 (numbers live in the Security Plan, one source): the strict groups are the ones that reach outside the phone — provider fetch (refreshBondFacts, lookupIsin, applyLookup, refreshWatchlist, triggerSync, autoFetchSync, getBondFacts, browseFacts, and moveBond, which verifies the holding against the depository before it saves — hence its 429 and 502), e-mail (testEmailAlert), password tries (restoreBackup and checkExtraLock: a growing wait after five wrong passwords) and update check (checkUpdates), with the DS-05 60-second cooldown. Read groups (dashboard, lists, prefs, about) have a loose limit against a runaway client loop. Justified deviation from 'stricter on writes': plain local writes (create / update / delete with no outside call) have no rate group: they are one-row SQLite transactions protected by the nonce and the Idempotency-Key, so a limit would only block the user. Every 429 is logged once as a warning event rate_limited with operation and group (never the body) — abuse visible in the local log (Stage 7).",
+      "design": "19 operations can answer 429 rateLimited with Retry-After + X-RateLimit-Limit / Remaining / Reset (CR-API-01 added the headers to the shared response). Groups follow SEC-18 (numbers live in the Security Plan, one source): the strict groups are the ones that reach outside the phone — provider fetch (refreshBondFacts, lookupIsin, applyLookup, refreshWatchlist, triggerSync, autoFetchSync, getBondFacts, browseFacts; moveBond asks no website since CR-API-36, so it has neither 429 nor 502), e-mail (testEmailAlert), password tries (restoreBackup and checkExtraLock: a growing wait after five wrong passwords) and update check (checkUpdates), with the DS-05 60-second cooldown. Seven reads (getDashboard, getBonds, getPayoutSchedule, getAlerts, searchEntities, getPrefs, getAbout) name a loose limit against a runaway client loop; the engine has none for them yet, and getGoals and getCashflowMatrix name none since CR-API-36. Justified deviation from 'stricter on writes': plain local writes (create / update / delete with no outside call) have no rate group: they are one-row SQLite transactions protected by the nonce and the Idempotency-Key, so a limit would only block the user. Every 429 is logged once as a warning event rate_limited with operation and group (never the body) — abuse visible in the local log (Stage 7).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 429 responses",
         "contracts/api_style_selection.json 1.7_rate_limit_tiers",

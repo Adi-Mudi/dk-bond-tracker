@@ -2,18 +2,18 @@
   "id": "backend_api_route_plan",
   "kind": "backend_design_route_plan",
   "title": "API route plan — every operation, one section per feature",
-  "version": "2.8.1",
-  "versionNote": "https-inside-the-phone",
+  "version": "2.9.4",
+  "versionNote": "a-pause-of-the-app-lock",
   "owner": "Claude (tech lead)",
-  "updatedOn": "2026-12-31",
+  "updatedOn": "2027-01-02",
   "status": "draft",
   "stage": 2,
   "generated_by": "tools/be-design/gen_plans.py",
   "sources": [
-    "contracts/openapi.yaml v0.9.0",
+    "contracts/openapi.yaml v0.10.0",
     "design/db/coverage/crud-matrix.json",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.6.4+owner-without-a-false-signature"
+    "design/backend/layers/layers.json 2.8.1+a-pause-of-the-app-lock"
   ],
   "rules": [
     "Request ID middleware tags the request; every log line carries it (errors-and-logs.json).",
@@ -153,11 +153,10 @@
           "checks": [
             "N",
             "I",
-            "V",
-            "RL"
+            "V"
           ],
           "service": "WatchlistService.move_bond",
-          "gateway": "sync: Source gateways",
+          "gateway": null,
           "answers": [
             "200",
             "400",
@@ -167,9 +166,31 @@
             "413",
             "415",
             "422",
-            "429",
             "500",
-            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/bonds/{bondId}/goal",
+          "operationId": "linkGoal",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "WatchlistService.link_goal",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "409",
+            "413",
+            "415",
+            "422",
+            "500",
             "default"
           ]
         },
@@ -451,8 +472,10 @@
           "gateway": "sync: Source gateways",
           "answers": [
             "200",
+            "400",
             "401",
             "404",
+            "422",
             "429",
             "500",
             "502",
@@ -504,6 +527,26 @@
         },
         {
           "method": "GET",
+          "path": "/bonds/{bondId}/planned-payouts",
+          "operationId": "getPlannedPayouts",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "PortfolioService.get_planned_payouts",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/bonds/{bondId}/payments",
           "operationId": "getPayments",
           "checks": [
@@ -536,6 +579,7 @@
             "201",
             "400",
             "401",
+            "404",
             "409",
             "413",
             "415",
@@ -575,8 +619,7 @@
           "operationId": "getCashflowMatrix",
           "checks": [
             "N",
-            "V",
-            "RL"
+            "V"
           ],
           "service": "PortfolioService.get_cashflow_matrix",
           "gateway": null,
@@ -584,7 +627,6 @@
             "200",
             "400",
             "401",
-            "429",
             "500",
             "default"
           ]
@@ -621,8 +663,7 @@
           "operationId": "getGoals",
           "checks": [
             "N",
-            "V",
-            "RL"
+            "V"
           ],
           "service": "GoalsService.get_goals",
           "gateway": null,
@@ -630,7 +671,6 @@
             "200",
             "400",
             "401",
-            "429",
             "500",
             "default"
           ]
@@ -714,8 +754,31 @@
           "gateway": null,
           "answers": [
             "200",
+            "400",
             "401",
             "404",
+            "422",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/goals/{goalId}/restore",
+          "operationId": "restoreGoal",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "GoalsService.restore_goal",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "422",
             "500",
             "default"
           ]
@@ -1379,8 +1442,8 @@
     }
   ],
   "totals": {
-    "paths": 52,
-    "operations": 62,
+    "paths": 55,
+    "operations": 65,
     "features": 13
   }
 }

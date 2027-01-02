@@ -48,6 +48,69 @@ def test_a_call_in_the_code_that_the_list_does_not_name():
     assert "goals calls getAlerts" in lists.code_gaps(screen([["getGoals"]]), code)[0]
 
 
+SPEC_LINE = "**Contract:** `linkGoal` PATCH /bonds/{bondId}/goal, request: bondId (path, required); body {goalId*, note} → 200, 404 (* = required)"
+LINK = {
+    "linkGoal": {
+        "address": "PATCH /bonds/{bondId}/goal",
+        "inputs": {"bondId": True},
+        "fields": {"goalId": True, "note": False},
+        "answers": {"200", "404"},
+    }
+}
+
+
+@pytest.mark.parametrize(
+    "old, new, told",
+    [
+        ("", "", None),
+        ("`linkGoal`", "`tieGoal`", "no operation tieGoal"),
+        ("PATCH", "POST", "address"),
+        ("/goal,", "/goals,", "address"),
+        ("(path, required)", "(path)", "inputs"),
+        ("goalId*", "goalId", "fields"),
+        (", note", ", remark", "fields"),
+        (", 404", "", "answers"),
+    ],
+)
+def test_a_spec_that_says_something_else_than_the_contract(old, new, told):
+    found = lists.spec_gaps({"spec.json": SPEC_LINE.replace(old, new)}, LINK)
+    assert (found == []) if told is None else (len(found) == 1 and told in found[0])
+
+
+@pytest.mark.parametrize(("inputs", "gaps"), [({}, 0), ({"If-Match": False}, 1)])
+def test_a_spec_says_that_an_operation_takes_nothing(inputs, gaps):
+    """gen_feature_spec.py writes these words for an operation without inputs (getPrefs, FEAT-157)."""
+    line = "**Contract:** `getPrefs` GET /prefs, request: no parameters, no body → 200"
+    real = {"getPrefs": {"address": "GET /prefs", "inputs": inputs, "fields": {}, "answers": {"200"}}}
+    assert len(lists.spec_gaps({"spec.json": line}, real)) == gaps
+
+
+def test_the_operations_are_read_with_every_reference():
+    goal = lists.operations(ROOT)["updateGoal"]
+    assert goal["address"] == "PATCH /goals/{goalId}"
+    assert goal["inputs"]["goalId"] and goal["inputs"]["Idempotency-Key"]
+    assert "name" in goal["fields"] and "412" in goal["answers"]
+
+
+def test_a_record_with_an_operation_that_is_gone():
+    rows = [("one row", "contract: createGoal, tieGoal; tables goal:C")]
+    assert ["tieGoal" in one for one in lists.gone(rows, "operationId: createGoal")] == [True]
+
+
+def test_a_second_copy_of_a_contract_file(tmp_path):
+    for name, text in {
+        "contracts/goal.json": '{"goal": 1}',
+        "docs/goal.json": '{"goal": 1}',
+        "docs/api.yaml": "openapi: 3.1.0",
+        "legacy/goal.json": '{"goal": 1}',
+        "docs/other.json": '{"goal": 2}',
+    }.items():
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    files = [p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.*")]
+    assert sorted(one.split()[0] for one in lists.copies(files, tmp_path)) == ["docs/api.yaml", "docs/goal.json"]
+
+
 def test_the_engine_opens_to_no_website():
     assert lists.cors_gaps({"a.py": 'r.headers["Access-Control-Allow-Origin"] = "*"'}) == ["a.py sends an Access-Control header"]
 
@@ -103,6 +166,7 @@ PROCESS_NAMES = {
     "DKBT_PORT",
     "DKBT_BUILD",
     "DKBT_SECRETS_PORT",
+    "DKBT_BOOT_COUNT",
 }
 
 
@@ -118,6 +182,23 @@ def test_the_app_gives_its_process_no_key_and_no_name_too_many():
     assert names_too_many(kotlin) == []
     planted = kotlin.replace('"DKBT_PORT",', '"DKBT_PORT", "DKBT_NONCE",')
     assert planted != kotlin and names_too_many(planted) == ["DKBT_NONCE"]
+
+
+def is_free(kotlin, app_id):
+    """True when no flag hides the pictures of this app on Android 9 to 12 (SEC-12)."""
+    assert re.search(r"\n +else if \(!isTestApp\) window\.setFlags\(secure, secure\)\n", kotlin)
+    return app_id.endswith(re.search(r'val isTestApp = packageName\.endsWith\("([^"]+)"\)\n', kotlin)[1])
+
+
+def test_only_the_test_app_may_show_its_picture_in_the_list_of_open_apps():
+    app = ROOT / "apps/frontend/android/app"
+    kotlin = (app / "src/main/kotlin/com/dkbondtracker/app/MainActivity.kt").read_text(encoding="utf-8")
+    gradle = (app / "build.gradle.kts").read_text(encoding="utf-8")
+    real = re.search(r'applicationId = "([^"]+)"', gradle)[1]
+    test = real + re.search(r'applicationIdSuffix = "([^"]+)"', gradle)[1]
+    assert [is_free(kotlin, one) for one in (real, test, "org.unknown", "")] == [False, True, False, False]
+    planted = kotlin.replace('endsWith(".test")', 'endsWith("app")')
+    assert is_free(planted, real)
 
 
 def open_parts(manifest):
@@ -137,3 +218,12 @@ def test_the_app_opens_only_its_first_page_and_asks_for_three_permissions():
     assert open_parts(planted) == ([".MainActivity", ".ShareFiles"], asked)
     camera = '<uses-permission android:name="android.permission.CAMERA"/><application'
     assert "android.permission.CAMERA" in open_parts(manifest.replace("<application", camera, 1))[1]
+
+
+@pytest.mark.parametrize("build", ["debug", "profile"])
+def test_the_builds_for_tests_open_no_part_and_ask_for_no_other_permission(build):
+    """The test app may show its picture (SEC-12), so nothing more of it stands open than of the real app."""
+    manifest = (ROOT / f"apps/frontend/android/app/src/{build}/AndroidManifest.xml").read_text(encoding="utf-8")
+    assert open_parts(manifest) == ([], ["android.permission.INTERNET"])
+    camera = '<uses-permission android:name="android.permission.CAMERA"/></manifest>'
+    assert "android.permission.CAMERA" in open_parts(manifest.replace("</manifest>", camera, 1))[1]

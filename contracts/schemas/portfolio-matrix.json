@@ -9,7 +9,8 @@
   "cy",
   "months",
   "rows",
-  "totalInflow"
+  "totalInflow",
+  "years"
  ],
  "properties": {
   "cy": {
@@ -23,8 +24,8 @@
     "type": "string",
     "pattern": "^[0-9]{4}-[0-9]{2}$"
    },
-   "description": "Month columns, current-month FIRST with the current month highlighted (PF-P5).",
-   "maxItems": 12
+   "description": "Month columns. This year: this month, the next 3 months, also those of the next year, then the earlier months of this year, the newest first: 12 to 15 columns. Another year: January to December.",
+   "maxItems": 15
   },
   "rows": {
    "type": "array",
@@ -35,7 +36,12 @@
      "issuer",
      "isin",
      "bondId",
-     "cells"
+     "cells",
+     "status",
+     "rating",
+     "ratingLowered",
+     "purchaseDate",
+     "lastMonth"
     ],
     "properties": {
      "issuer": {
@@ -60,7 +66,9 @@
         "cycleNumber",
         "scheduledGross",
         "expectedNet",
-        "paymentId"
+        "paymentId",
+        "tds",
+        "scheduledPrincipal"
        ],
        "properties": {
         "month": {
@@ -75,9 +83,10 @@
           "sched",
           "paid",
           "matured",
-          "none"
+          "none",
+          "notForMe"
          ],
-         "description": "Cell pill (PF-P2): Due (red) | Sched (date) | Paid (green ✓ amount) | Matured (grey) | none."
+         "description": "Cell pill (PF-P2): Due (red) | Scheduled | Paid (green) | Matured (grey: a maturity payment or an early exit) | none | Not for me (the seller got the first payout)."
         },
         "date": {
          "oneOf": [
@@ -88,7 +97,7 @@
            "type": "null"
           }
          ],
-         "description": "Sched date pill value (PF-P2)."
+         "description": "Day of the cell: the credit day when saved, else the planned day; null for none."
         },
         "amount": {
          "oneOf": [
@@ -99,7 +108,7 @@
            "type": "null"
           }
          ],
-         "description": "Paid/Matured cell amount (PF-P2).",
+         "description": "Amount received for paid and matured, the expected amount after TDS for due and sched, 0 for notForMe; null for none.",
          "x-data-class": "personal-financial"
         },
         "cycleNumber": {
@@ -107,6 +116,7 @@
           "integer",
           "null"
          ],
+         "maximum": 2520,
          "minimum": 1,
          "description": "Cell context for the Payment Edit sheet: Cycle #N (PF-P4/PF-E1)."
         },
@@ -137,22 +147,76 @@
         "paymentId": {
          "oneOf": [
           {
-           "type": "string"
+           "type": "string",
+           "maxLength": 30
           },
           {
            "type": "null"
           }
          ],
-         "description": "Existing ledger row id for PATCH /payments/{paymentId} when the cell is already Paid/Matured; null for new entries."
+         "description": "Saved payment of this cell (paid, matured, notForMe); null for the others."
+        },
+        "tds": {
+         "oneOf": [
+          {
+           "$ref": "../shared-conventions.json#/$defs/Money"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "TDS of the saved payment, else the expected TDS; null for none. The app adds the cells it shows for the total after search and filter.",
+         "x-data-class": "personal-financial"
+        },
+        "scheduledPrincipal": {
+         "oneOf": [
+          {
+           "$ref": "../shared-conventions.json#/$defs/Money"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Planned principal, 0 except in the last payout; null without a planned payout in this month.",
+         "x-data-class": "personal-financial"
         }
        }
       },
-      "description": "One cell per month column (omit none-cells client-side is NOT allowed — always emit all months).",
-      "maxItems": 12
+      "description": "One cell for each month column, in the order of months; a month without a payout has kind none and is never left out.",
+      "maxItems": 15
      },
      "bondId": {
       "type": "string",
+      "maxLength": 30,
       "description": "Bond id for direct POST /bonds/{bondId}/payments from a cell tap (WL-D6 multi-broker: ISIN alone is ambiguous)."
+     },
+     "status": {
+      "$ref": "../shared-conventions.json#/$defs/BondStatus",
+      "description": "State of the holding, as in getBonds; the row of a matured bond is grey."
+     },
+     "rating": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 10,
+      "description": "Rating that counts, as in getBonds; null when unrated or not known."
+     },
+     "ratingLowered": {
+      "type": "boolean",
+      "description": "True when the rating was lowered since the purchase: the rating is red."
+     },
+     "purchaseDate": {
+      "$ref": "../shared-conventions.json#/$defs/DateUtc",
+      "description": "Day of the purchase (\"Bought 5 Nov\"); the months before it are dim."
+     },
+     "lastMonth": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}$",
+      "description": "Last month in which the bond is owned: the month of the end date, or of the saved maturity or exit; the months after it are dim. null without an end."
      }
     }
    },
@@ -166,7 +230,9 @@
     "additionalProperties": false,
     "required": [
      "month",
-     "amount"
+     "amount",
+     "tds",
+     "due"
     ],
     "properties": {
      "month": {
@@ -176,13 +242,33 @@
      },
      "amount": {
       "$ref": "../shared-conventions.json#/$defs/Money",
-      "description": "Column sum of Paid/Sched amounts (PF-P3).",
+      "description": "Sum of the paid, matured and scheduled amounts of this month (PF-P3); due amounts stand apart in due.",
+      "x-data-class": "personal-financial"
+     },
+     "tds": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "TDS in amount, all together.",
+      "x-data-class": "personal-financial"
+     },
+     "due": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "Expected amounts of the due payouts of this month, after TDS; not part of amount.",
       "x-data-class": "personal-financial"
      }
     }
    },
    "description": "TOTAL INFLOW row — one entry per month column (PF-P3).",
-   "maxItems": 12
+   "maxItems": 15
+  },
+  "years": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 200,
+   "items": {
+    "type": "string",
+    "pattern": "^[0-9]{4}$"
+   },
+   "description": "Years of the year list, the earliest first: from 2024 or the first purchase, to 2030 or the last payout."
   }
  }
 }
