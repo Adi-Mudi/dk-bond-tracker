@@ -137,9 +137,7 @@ class IsinLookupController extends Store<LookupView> {
       case NoInternet():
         _failed(LookupStage.offline);
       case NoAnswer():
-        _changed
-            ? _show(LookupStage.idle)
-            : _wait(LookupStage.noAnswer, noAnswerWait);
+        _wait(_changed ? LookupStage.idle : LookupStage.noAnswer, noAnswerWait);
       case AppFault():
         _failed(LookupStage.appError);
     }
@@ -179,6 +177,7 @@ class IsinLookupController extends Store<LookupView> {
 
   /// Counts to an end time, so the number is right after a stay in the
   /// background; a phone clock that is set back does not make the wait longer.
+  /// With the stage idle only the button counts: the message is about another ISIN.
   void _wait(LookupStage stage, int seconds) {
     final now = ref.read(nowProvider);
     var end = now().add(Duration(seconds: seconds));
