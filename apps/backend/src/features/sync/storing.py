@@ -28,9 +28,12 @@ DAY_FILES = "day files of nse"
 DAY_MS = 24 * 60 * 60 * 1000
 FILE_BUSY = 5  # SQLITE_BUSY: another connection writes in this moment
 STUCK_AFTER, STUCK_SECONDS = 3, 60  # so many clean-ups in a row found the file busy, over more than this time
+STUCK_GAP_SECONDS = 600  # after a longer pause nobody knows if the file was free meanwhile: counted anew
 Outcome = SourceFacts | SourceFailed | None
 
-_busy_since: "WeakKeyDictionary[Database, tuple[int, float]]" = WeakKeyDictionary()  # how many in a row, since when
+_busy_since: "WeakKeyDictionary[Database, tuple[int, float, float]]" = (
+    WeakKeyDictionary()
+)  # how many in a row, the first, the last
 
 
 def now() -> dt.datetime:
@@ -275,10 +278,18 @@ def clean_up(database: "Database", moment: dt.datetime, keep: str | None = None)
 
 
 def stays_busy(database: "Database") -> bool:
-    """Counts this busy clean-up. Many at once are a Sync, and two far apart are chance: only both limits together tell."""
-    times, since = _busy_since.get(database, (0, time.monotonic()))
-    _busy_since[database] = times + 1, since
-    return times + 1 >= STUCK_AFTER and time.monotonic() - since > STUCK_SECONDS
+    """Counts this busy clean-up. Many at once are a Sync, and those far apart are chance: only all three limits tell."""
+    moment = steady_seconds()
+    times, first, last = _busy_since.get(database, (0, moment, moment))
+    if moment - last > STUCK_GAP_SECONDS:
+        times, first = 0, moment
+    _busy_since[database] = times + 1, first, moment
+    return times + 1 >= STUCK_AFTER and moment - first > STUCK_SECONDS
+
+
+def steady_seconds() -> float:
+    """A clock that nobody sets, and that goes on while the phone sleeps: time.monotonic stands still then."""
+    return time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))
 
 
 def attempt(step: Callable[[], int], busy: list[Exception] | None = None) -> int:
