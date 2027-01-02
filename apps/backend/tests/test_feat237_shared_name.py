@@ -5,6 +5,7 @@ import datetime as dt
 import itertools
 import json
 import random
+from dataclasses import replace
 from decimal import Decimal
 
 import pytest
@@ -170,6 +171,15 @@ def test_FEAT237_XC18_TC138_the_shown_website_changes_its_name_also_beside_a_sil
     assert phone.fetch(called("nsdl", ALPHA), says("bse")).facts.company == ALPHA, "it answered without a name"
 
 
+def test_FEAT237_XC18_TC138_the_shown_website_goes_before_an_earlier_one(phone):
+    phone.fetch(called("cdsl", ALPHA))
+    for _ in range(2):
+        found = phone.fetch(called("nsdl", BETA), called("cdsl", ALPHA))
+        assert (found.facts.company, found.given_by["company"]) == (ALPHA, "cdsl"), "NSDL stands before CDSL"
+    assert phone.history("company_name") == []
+    assert phone.fetch(called("nsdl", BETA)).facts.company == BETA, "CDSL answered without this bond"
+
+
 def test_FEAT237_XC18_TC138_the_first_website_that_says_the_name_is_shown(phone):
     phone.fetch(called("cdsl", ALPHA))
     phone.now += NEXT_DAY
@@ -187,6 +197,13 @@ def test_FEAT237_XC18_TC138_an_agency_gives_no_name_and_nobody_waits_for_it(phon
     assert (found.facts.company, found.given_by["company"]) == (ALPHA, "ezbond")
     phone.run("UPDATE bond_instrument SET field_sources = json_set(field_sources, '$.company_name', 'care')")
     assert phone.fetch(called("ezbond", BETA), care=FAILS).facts.company == BETA
+
+
+def test_FEAT237_XC18_TC138_an_agency_is_never_shown_as_the_website_of_the_name(phone):
+    phone.fetch(called("grip", ALPHA))
+    phone.run("UPDATE bond_instrument SET field_sources = json_set(field_sources, '$.company_name', 'care')")
+    found = phone.fetch(says("bse"))
+    assert (found.facts.company, "company" in found.given_by, found.older) == (ALPHA, False, ())
 
 
 def of_the_old_app(phone, *isins):
@@ -210,6 +227,41 @@ def test_FEAT237_XC18_TC138_a_cleared_bond_of_the_old_app_waits_like_any_other(p
     assert (found.facts.company, "company" in found.given_by, found.older) == (BETA, False, ())
     found = second(phone, BETA)
     assert (found.given_by["company"], name_of(phone, ISIN)[:2]) == ("nsdl", (BETA, "nsdl"))
+
+
+def test_FEAT237_XC18_TC138_a_late_fetch_of_a_cleared_bond_shows_no_website(phone):
+    """While the websites answer, the first start brings both bonds of the old app, and the other one gets a new name."""
+
+    def meanwhile():
+        of_the_old_app(phone, ISIN, SECOND)
+        phone.fetch(called("nsdl", BETA))
+
+    found = phone.fetch(isin=SECOND, bse=lambda: meanwhile() or called("bse", "Gamma Limited", SECOND))
+    assert name_of(phone, SECOND)[0] == BETA
+    assert (found.facts.company, "company" in found.given_by, found.older) == (BETA, False, ())
+
+
+def test_FEAT237_XC18_TC138_without_the_bond_that_shows_a_website_the_name_is_of_the_old_app_again(phone):
+    of_the_old_app(phone, ISIN, SECOND)
+    phone.fetch(called("nsdl", BETA))
+    with phone.database.write("fetch") as conn:
+        assert repository.drop_bond(conn, repository.bond_id(conn, ISIN))
+    found = phone.fetch(called("bse", "Gamma Limited", SECOND), isin=SECOND, cdsl=FAILS)
+    assert (found.facts.company, found.given_by["company"]) == ("Gamma Limited", "bse")
+
+
+def test_FEAT237_XC18_TC138_a_name_of_the_old_app_that_nobody_says_is_marked_as_old(phone):
+    of_the_old_app(phone, ISIN, SECOND)
+    found = phone.fetch(says("bse"))
+    assert (found.facts.company, "company" in found.older) == (ALPHA, True)
+
+
+def test_FEAT237_XC18_TC138_a_name_that_nobody_says_today_stays_and_is_marked_as_old(phone):
+    phone.fetch(called("cdsl", ALPHA))
+    phone.now += NEXT_DAY
+    found = phone.fetch(says("cdsl"), says("bse"))
+    assert (found.facts.company, found.given_by["company"], found.said_on["company"]) == (ALPHA, "cdsl", d(20))
+    assert found.older == ("company",)
 
 
 @pytest.mark.parametrize("old_app", [False, True], ids=["of a website", "of the old app"])
@@ -279,7 +331,24 @@ def test_FEAT237_XC18_TC138_the_details_page_of_cdsl_comes_and_goes_with_one_nam
         assert (found.facts.company, found.given_by["company"]) == ("REC LIMITED", "cdsl")
     assert phone.history("company_name") == []
     details = ask(cdsl.NAME, cdsl.BOND, cdsl.website(only_the("details.html")))[0]
-    assert (details.company, details.series) == (None, "114"), "its short page does not show this bond"
+    assert (details.company, details.series) == (None, "114"), "its short page cannot be read"
+
+
+def test_FEAT237_XC18_TC138_cdsl_without_its_short_page_is_silent_for_the_name(phone):
+    """The details page answers, and the short one came without its labels: BSE must not bring its name in."""
+    phone.fetch(called("cdsl", ALPHA))
+    details = ask(cdsl.NAME, cdsl.BOND, cdsl.website(only_the("details.html")))[0]
+    found = phone.fetch(replace(details, isin=ISIN), called("bse", BETA))
+    assert (found.facts.company, found.given_by["company"], found.facts.series) == (ALPHA, "cdsl", "114")
+    assert phone.fetch(says("cdsl"), called("bse", BETA)).facts.company == BETA, "it answered without a name"
+
+
+def test_FEAT237_XC18_TC138_cdsl_with_another_bond_on_its_short_page_is_not_silent():
+    def other(file, page):
+        return page.replace(cdsl.BOND.isin, "INE000A00006") if file == "summary.html" else page
+
+    facts = ask(cdsl.NAME, cdsl.BOND, cdsl.website(other))[0]
+    assert (facts.company, facts.series, facts.unread) == (None, "114", frozenset())
 
 
 @pytest.mark.parametrize("order", list(itertools.permutations(range(4))), ids=lambda order: "".join(map(str, order)))
@@ -326,7 +395,7 @@ PAGES = {  # what a website cannot say without this page
         "ratings": frozenset(),
         "listing": frozenset(),
     },
-    "cdsl": {"summary": frozenset(), "details": NO_WARNINGS},
+    "cdsl": {"summary": frozenset({"company"}), "details": NO_WARNINGS},
     "nse": {
         "reports": frozenset({"no_end_date"}),
         "bonds": frozenset({"no_end_date"}),
@@ -446,14 +515,15 @@ def test_FEAT237_XC18_TC139_a_call_day_stays_while_the_coupon_page_is_missing(ph
     phone.fetch(call("indiabondinfo", 2028))
     missing = says("indiabondinfo", unread=frozenset({"can_end_early", "call_days"}))
     assert phone.fetch(missing, call("cdsl", 2030)).facts.call_days == (d(1, 6, 2028),)
-    assert phone.fetch(missing, call("cdsl", 2027)).facts.call_days == (d(1, 6, 2027),)
+    sooner = phone.fetch(missing, call("cdsl", 2027)).facts.call_days
+    assert sooner == (d(1, 6, 2028),), "changed in 0.15.0: a sooner day counted"
 
 
 @pytest.mark.parametrize(
     ("said", "shown"),
     [
         ({"maturity_on": d(1, 1, 2030)}, (d(1, 1, 2031), None, "indiabondinfo")),
-        ({"maturity_on": d(1, 1, 2032)}, (d(1, 1, 2032), None, "nsdl")),
+        ({"maturity_on": d(1, 1, 2032)}, (d(1, 1, 2031), None, "indiabondinfo")),  # changed in 0.15.0
         ({"no_end_date": True}, (None, True, "nsdl")),
     ],
     ids=["earlier", "later", "no end date"],
@@ -467,13 +537,12 @@ def test_FEAT237_XC18_TC134_an_end_date_stays_while_the_page_of_the_bond_is_miss
     assert phone.fetch(says("indiabondinfo"), earlier).facts.maturity_on == d(1, 1, 2030), "the page came back"
 
 
-def test_FEAT237_XC18_TC134_a_later_end_date_shows_behind_an_earlier_one(phone):
-    """India Bond Info is silent for its end date: the first website in the order says an earlier day, the next a later."""
+def test_FEAT237_XC18_TC134_no_end_date_shows_behind_a_day(phone):
+    """India Bond Info is silent for its end date: the first website in the order says a day, the next "no end date"."""
     phone.fetch(says("indiabondinfo", maturity_on=d(1, 1, 2031)))
     missing = says("indiabondinfo", unread=ON_THE_BOND_PAGE)
-    earlier, later = says("nsdl", maturity_on=d(1, 1, 2030)), says("bse", maturity_on=d(1, 1, 2032))
-    found = phone.fetch(missing, earlier, later)
-    assert (found.facts.maturity_on, found.given_by["maturity_on"]) == (d(1, 1, 2032), "bse")
+    found = phone.fetch(missing, says("nsdl", maturity_on=d(1, 1, 2032)), says("bse", no_end_date=True))
+    assert (found.facts.maturity_on, found.facts.no_end_date, found.given_by["maturity_on"]) == (None, True, "bse")
 
 
 @pytest.mark.parametrize(

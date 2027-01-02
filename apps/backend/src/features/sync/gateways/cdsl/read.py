@@ -44,7 +44,8 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts | 
     in_summary = summary.get(config.field("summary_isin")) == subject.isin
     if details.get(config.field("details_isin"), "").split()[-1:] == [subject.isin]:
         facts = full(details, summary if in_summary else None, subject, config)
-        return replace(facts, earlier_ratings=read_ratings(pages["details"], config))
+        unread = frozenset() if config.field("summary_isin") in summary else frozenset({"company"})
+        return replace(facts, unread=unread, earlier_ratings=read_ratings(pages["details"], config))
     if not in_summary:
         return None
     name = cell(summary, config, "summary_name")

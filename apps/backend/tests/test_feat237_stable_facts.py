@@ -104,12 +104,15 @@ def test_FEAT237_XC18_TC128_an_end_date_of_a_silent_website_hides_no_danger(engi
     engine.answers["cdsl"] = SourceFailed("timeout")
     engine.fetch()
     engine.phone.now += dt.timedelta(days=after)
+    if after:  # changed in 0.15.0: a date that has not passed stays, and the next Fetch after it replaces it
+        assert engine.detail(bond).json["facts"]["maturityDate"] == "2026-12-21"
+        engine.fetch()
     assert engine.detail(bond).json["facts"]["maturityDate"] == "2031-01-19"
     assert engine.bonds().json["items"][0]["status"] == "Danger"
 
 
 @pytest.mark.parametrize("saved", [d(19), d(20), d(21)], ids=["passed", "today", "tomorrow"])
-def test_FEAT237_XC18_TC134_only_a_later_end_date_replaces_the_one_of_a_silent_website(phone, saved):
+def test_FEAT237_XC18_TC134_only_a_passed_end_date_of_a_silent_website_is_replaced(phone, saved):
     def beside_a_silent_cdsl(*others):
         phone.fetch(says("cdsl", maturity_on=saved))
         found = phone.fetch(*others, cdsl=SourceFailed("timeout"))
@@ -119,8 +122,51 @@ def test_FEAT237_XC18_TC134_only_a_later_end_date_replaces_the_one_of_a_silent_w
     earlier, later = says("nsdl", maturity_on=saved - day), says("bse", maturity_on=saved + day)
     assert beside_a_silent_cdsl(earlier) == (saved, "cdsl", True)
     assert beside_a_silent_cdsl(says("nsdl", maturity_on=saved)) == (saved, "cdsl", False)
-    assert beside_a_silent_cdsl(earlier, later) == (saved + day, "bse", False)
+    runs = says("grip", maturity_on=d(19, 1, 2031))
+    shown = (d(19, 1, 2031), "grip", False) if saved < d(20) else (saved, "cdsl", True)
+    assert beside_a_silent_cdsl(earlier, runs) == shown, "changed in 0.15.0: a later day always counted"
     assert phone.fetch(says("cdsl", maturity_on=saved)).facts.maturity_on == saved, "its own website counts as usual"
+    endless = says("bse", no_end_date=True)
+    assert beside_a_silent_cdsl(later, endless) == (None, "bse", False), "the warning comes through"
+
+
+def test_FEAT237_XC18_TC134_a_passed_end_date_is_filled_only_by_a_day_to_come(phone):
+    """The first website in the order says a later day that has passed too; behind it stands the one that still runs."""
+    gone, runs = says("nsdl", maturity_on=d(18)), says("bse", maturity_on=d(19, 1, 2031))
+    phone.fetch(says("cdsl", maturity_on=d(17)))
+    assert phone.fetch(gone, cdsl=SourceFailed("timeout")).facts.maturity_on == d(17)
+    found = phone.fetch(gone, runs, cdsl=SourceFailed("timeout"))
+    assert (found.facts.maturity_on, found.given_by["maturity_on"]) == (d(19, 1, 2031), "bse")
+    found = phone.fetch(says("cdsl", maturity_on=d(17)))
+    assert (found.facts.maturity_on, found.given_by["maturity_on"]) == (d(17), "cdsl"), "its own day counts again"
+
+
+CALL = {"can_end_early": True}
+JUMPS = {  # a fact, what its own website says, and what another one says each time
+    "end date": ("maturity_on", {"maturity_on": d(19, 1, 2031)}, {"maturity_on": d(19, 1, 2032)}),
+    "call day": ("call_days", CALL | {"call_days": (d(1, 6, 2030),)}, CALL | {"call_days": (d(1, 6, 2028),)}),
+}
+
+
+@pytest.mark.parametrize("fact", JUMPS)
+@pytest.mark.parametrize("how", ["fails", "without its page"])
+def test_FEAT237_XC18_TC143_a_website_that_fails_and_comes_back_moves_no_day(phone, fact, how):
+    name, own, other = JUMPS[fact]
+    unread = frozenset({"maturity_on", "no_end_date", "can_end_early", "call_days"})
+    silent = {"indiabondinfo": SourceFailed("timeout")}
+    for there in (True, False, True, False):
+        phone.now += dt.timedelta(days=1)
+        if there:
+            found = phone.fetch(says("indiabondinfo", **own), says("bondcentral", **other))
+        elif how == "fails":
+            found = phone.fetch(says("bondcentral", **other), **silent)
+        else:
+            found = phone.fetch(says("indiabondinfo", unread=unread), says("bondcentral", **other))
+        last = phone.now.date() if there else phone.now.date() - dt.timedelta(days=1)
+        assert getattr(found.facts, name) == own[name]
+        assert (found.given_by[name], found.said_on[name]) == ("indiabondinfo", last)
+        assert ("maturity_on" in found.older) == (name == "maturity_on" and not there)
+    assert history(phone) == []
 
 
 def test_FEAT237_XC18_TC135_a_start_date_that_no_longer_fits_is_replaced_and_said_today(phone):
@@ -164,7 +210,7 @@ def test_FEAT237_XC18_TC130_a_stronger_warning_of_any_website_comes_through(phon
     assert has(both, warning), "the one who warns still says it"
 
 
-def test_FEAT237_XC18_TC131_a_coming_call_day_fills_an_empty_one_and_replaces_a_later_one(phone):
+def test_FEAT237_XC18_TC131_a_call_day_fills_an_empty_one_and_a_passed_one_and_replaces_no_coming_one(phone):
     def call(website, *days):
         return says(website, can_end_early=True, call_days=days or None)
 
@@ -175,7 +221,11 @@ def test_FEAT237_XC18_TC131_a_coming_call_day_fills_an_empty_one_and_replaces_a_
     assert beside_a_silent_cdsl(2029) == (d(1, 6, 2029),)
     phone.fetch(call("cdsl", d(1, 6, 2028)))
     assert beside_a_silent_cdsl(2030) == (d(1, 6, 2028),)
-    assert beside_a_silent_cdsl(2027) == (d(1, 6, 2027),)
+    assert beside_a_silent_cdsl(2027) == (d(1, 6, 2028),), "changed in 0.15.0: a sooner day counted"
+    phone.fetch(call("cdsl", d(21)))
+    assert beside_a_silent_cdsl(2030) == (d(21),)
+    phone.now += dt.timedelta(days=5)
+    assert beside_a_silent_cdsl(2030) == (d(1, 6, 2030),), "it has passed"
 
 
 @pytest.mark.parametrize("name", ["unsecured", "early end", "paid last"])
@@ -302,9 +352,15 @@ def test_FEAT237_XC18_TC133_no_order_of_answers_hides_a_warning_or_makes_a_pair_
                 pairs |= {(one.payout_cycle, one.credit_day), (one.payout_cycle, None)}
                 alone |= {one.credit_day} if one.payout_cycle is None else set()
             failed = frozenset(site for site in SITES if said[site] == "fault")
+            saved = stored.facts.maturity_on
+            held = saved is not None and saved >= day and stored.sources["maturity_on"] in failed
             new = joining.join(replace(stored, failed=failed), answers, day, now_ms)
             before = by_the_old_rule(before, answers)
             case = stored, answers, failed
+            if held:  # XC-18 (5), changed in 0.15.0: a date to come stays, so the old rule goes on from it
+                assert new.facts.no_end_date or new.facts.maturity_on == saved, case
+                end = {"maturity_on": new.facts.maturity_on, "no_end_date": new.facts.no_end_date}
+                before = replace(before, **end)
             for later in range(4):
                 on = day + dt.timedelta(days=later)
                 shown, then = warnings(new.facts, on), warnings(before, on)
