@@ -3,8 +3,8 @@
  "id": "specs-FEAT-157",
  "title": "FEAT-157 App lock switch",
  "version": "1.0.0",
- "versionStage": "dev.5",
- "versionNote": "no-picture-in-the-list-of-open-apps",
+ "versionStage": "dev.6",
+ "versionNote": "the-sentences-and-the-phone-checks",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude)"],
    ["Outline approval", "the Developer, 2027-01-02"],
    ["Reviewer", "pending"],
-   ["Content hash", "87b3c57cd52af4d2a53bcf214ed9294f5ed85bd19dacf16763e89b813df20925"]
+   ["Content hash", "f4d86e6e74e30279b6998c550dff9dd90c2d2881eaa97fd5e1c5c3761da978a3"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -278,17 +278,20 @@
    ["FEAT-157.TC-39", "AC-7", "negative", "no answer, a late one that says off, a broken one, an empty one, an unknown or missing value, an engine that cannot start", "1. Start the app. 2. The same at a return", "the lock asks, after 5 seconds at the latest, and a later answer opens nothing", "widget", "feature · automated", "critical"],
    ["FEAT-157.TC-40", "AC-1", "negative", "an answer that needs 1, 4 and 7 seconds and says on", "1. Start the app. 2. Leave it and come back", "one question at the start and one at the return, never two", "widget", "feature · automated", "critical"],
    ["FEAT-157.TC-41", "AC-7", "negative", "the row of the settings", "1. Delete it. 2. Take the guard of the database away and delete it again", "the database refuses; without the row the engine gives an error and no value, which the app takes as locked", "integration", "feature · automated", "critical"],
-   ["FEAT-157.TC-42", "XC-6", "negative", "a window of the lock that closes", "1. Tap Pause, Turn off, Cancel or Keep the lock. 2. Tap it again at once, then the place of Back and of the switch on the page below", "no tap reaches the page: it stays open, no question and no change", "widget", "feature · automated", "critical"]
+   ["FEAT-157.TC-42", "XC-6", "negative", "a window of the lock that closes", "1. Tap Pause, Turn off, Cancel or Keep the lock. 2. Tap it again at once, then the place of Back and of the switch on the page below", "no tap reaches the page: it stays open, no question and no change", "widget", "feature · automated", "critical"],
+   ["FEAT-157.TC-43", "AC-1", "positive", "the Developer's phone with a fingerprint and a phone PIN; the lock is on", "1. Start the app and use the finger. 2. Leave it, come back, use the phone PIN. 3. Come back once more and cancel. 4. In Settings tap Pause, 1 hour, and use the finger", "the window of Android asks each time; finger and PIN open the app; after Cancel it stays closed; the page then reads \"Paused until\" with the time", "manual", "feature · manual only", "critical"],
+   ["FEAT-157.TC-44", "AC-4", "negative", "the Developer's phone; a pause of 1 hour is running", "1. Start the phone again. 2. Open the app", "the app asks for the finger or the PIN before any page shows; Settings shows the lock as on", "manual", "feature · manual only", "critical"],
+   ["FEAT-157.TC-45", "AC-7", "negative", "a phone with Android 10 and the real app, not the test app; a page with amounts is open", "1. Open the list of open apps. 2. Go back into the app and take a screenshot", "the list shows no page of the app, and Android refuses the screenshot (SEC-12, FE-D-71)", "manual", "feature · manual only", "critical"]
   ]},
   {"heading": "Coverage per criterion", "level": 3},
   {"columns": ["Criterion", "Positive", "Negative", "Boundary"], "rows": [
-   ["AC-1", "TC-1", "TC-22, TC-40", "not applicable — covered by the other kinds"],
+   ["AC-1", "TC-1, TC-43", "TC-22, TC-40", "not applicable — covered by the other kinds"],
    ["AC-2", "TC-2, TC-4, TC-19", "TC-23", "not applicable — covered by the other kinds"],
    ["AC-3", "not applicable — covered by the other kinds", "TC-3", "TC-27"],
-   ["AC-4", "TC-5", "TC-8, TC-10", "TC-9"],
+   ["AC-4", "TC-5", "TC-8, TC-10, TC-44", "TC-9"],
    ["AC-5", "TC-6, TC-20", "TC-7", "not applicable — covered by the other kinds"],
    ["AC-6", "TC-24", "TC-25, TC-26, TC-28", "not applicable — covered by the other kinds"],
-   ["AC-7", "TC-35", "TC-11, TC-12, TC-16, TC-21, TC-31, TC-36, TC-38, TC-39, TC-41", "not applicable — covered by the other kinds"],
+   ["AC-7", "TC-35", "TC-11, TC-12, TC-16, TC-21, TC-31, TC-36, TC-38, TC-39, TC-41, TC-45", "not applicable — covered by the other kinds"],
    ["AC-8", "TC-30, TC-34", "TC-29", "not applicable — covered by the other kinds"],
    ["XC-1", "not applicable — covered by the other kinds", "TC-33", "not applicable — covered by the other kinds"],
    ["XC-2", "none — nothing to test", "—", "—"],
@@ -341,14 +344,17 @@
    ["TC-39", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-40", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
    ["TC-41", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
-   ["TC-42", "unexecuted", "—", "—", "—", "no full run is recorded yet"]
+   ["TC-42", "unexecuted", "—", "—", "—", "no full run is recorded yet"],
+   ["TC-43", "unexecuted", "—", "—", "—", "waits for the phone"],
+   ["TC-44", "unexecuted", "—", "—", "—", "waits for the phone"],
+   ["TC-45", "unexecuted", "—", "—", "—", "waits for the phone"]
   ]},
   {"heading": "Exploratory charter", "level": 3},
   {"text": "Charter: 20 minutes on the Developer's phone. Pause for 1 minute and wait inside and outside the app; start the phone again in a pause; set its clock by hand; cancel the finger at every step; close the app between two steps. Look for a moment in which a private page shows before the lock. Owner: the Developer, at Stop 1."},
   {"heading": "9. Open questions, assumptions and decisions", "level": 2},
   {"heading": "Open questions", "level": 3},
   {"columns": ["#", "Question", "Owner", "Resolve by", "Status", "Blocks"], "rows": [
-   ["1", "Two sentences are not on the locked page: \"Could not change the app lock. Please try again.\" and \"Could not load the setting\". Are they right?", "the Developer", "Stop 1", "open", "nothing — they show only after a failure"]
+   ["1", "Two sentences are not on the locked page: \"Could not change the app lock. Please try again.\" and \"Could not load the setting\". Are they right?", "the Developer", "Stop 1", "answered 2027-01-02: yes, \"Point 2: two error messages - okay\"", "nothing — they show only after a failure"]
   ]},
   {"heading": "Decision log", "level": 3},
   {"columns": ["Date", "Who", "Decision", "Why"], "rows": [
@@ -358,7 +364,8 @@
    ["2027-01-02", "Claude", "A difference of the two clocks of up to 30 seconds keeps the pause", "the network corrects the clock by seconds, a person sets it by minutes"],
    ["2027-01-02", "Claude", "Corners and buttons take the sizes of the app, not those of the page", "one look on every page"],
    ["2027-01-02", "Claude", "An empty file stands while the lock is off or paused; without it the start asks at once", "on a computer the question came after 940 ms instead of 90 ms, because it waited for the start of the engine; with the file it is 94 ms again"],
-   ["2027-01-02", "the Developer, told by the project lead", "The picture in the list of open apps is hidden on Android 9 to 12 too (SEC-12, FE-D-62)", "the last page could be seen there; Android blocks screenshots with it on these versions"]
+   ["2027-01-02", "the Developer, told by the project lead", "The picture in the list of open apps is hidden on Android 9 to 12 too (SEC-12, FE-D-71)", "the last page could be seen there; Android blocks screenshots with it on these versions"],
+   ["2027-01-02", "the Developer, told by the project lead", "The two sentences after a failure are right", "\"Point 2: two error messages - okay\""]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [

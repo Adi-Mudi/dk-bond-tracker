@@ -2,7 +2,7 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-security-requirements",
  "title": "Security requirements — DK Bond Tracker",
- "version": "1.3.5",
+ "version": "1.3.6",
  "versionNote": "the-switch-for-the-app-lock",
  "status": "in use",
  "owner": "Claude (tech lead)",
@@ -83,7 +83,7 @@
    ["SEC-09", "Error answers reveal no internals — no stack trace, SQL, file path, ISIN or amount — only a stable error code and a plain message.", "V16 Security Logging and Error Handling", "A10, A11", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-10", "A security defect found at any gate is recorded with its severity and blocks the release until it is fixed or waived under the waiver path.", "process: security bug bar (devsecops_2026_12)", "—", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-11", "OAuth tokens and the app-lock secret are kept only in hardware-backed secure storage on the phone, never in the database, files or logs.", "V11 Cryptography; V14 Data Protection; MASVS-STORAGE", "—", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
-   ["SEC-12", "The app's preview in the recent-apps view is hidden on every Android version. On Android 13 and newer the owner can take screenshots; on Android 9 to 12 the phone can only block both, so screenshots are blocked there (the Developer, 2026-12-20, FE-S-23, and 2027-01-02, FE-D-62). Only the test app, whose id ends in .test, stays free on Android 9 to 12.", "V14 Data Protection; MASVS-PLATFORM", "A15", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
+   ["SEC-12", "The app's preview in the recent-apps view is hidden on every Android version. On Android 13 and newer the owner can take screenshots; on Android 9 to 12 the phone can only block both, so screenshots are blocked there (the Developer, 2026-12-20, FE-S-23, and 2027-01-02, FE-D-71). Only the test app, whose id ends in .test, stays free on Android 9 to 12.", "V14 Data Protection; MASVS-PLATFORM", "A15", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-13", "The app's data is excluded from Android system backup, and plain-text network traffic is allowed nowhere, also not inside the phone.", "V13 Configuration; MASVS-NETWORK", "A6", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-14", "Every network call that leaves the phone uses TLS 1.2 or newer; the shell–engine hop stays on 127.0.0.1 and is protected by the per-start nonce.", "V12 Secure Communication; MASVS-NETWORK", "A5, A14", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
    ["SEC-15", "Every engine call carries the per-start nonce; a Google access token lives at most 60 minutes, refresh tokens rotate, and disconnecting revokes them at Google.", "V10 OAuth and OIDC; V7 Session Management", "A5", "Must", "test (security tests, Test Plan §9) and review (AGY)", "the Developer", "designed"],
@@ -564,7 +564,7 @@
   ]},
   {"heading": "15.4 Sensitive screens", "level": 3},
   {"points": [
-   "recent-apps preview hidden on every screen (SEC-12; the owner may take screenshots on Android 13 and newer, FE-S-23, FE-D-62), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03). — *design/security/security-design.json › data_transport_2026_12.leakage.client_side*"
+   "recent-apps preview hidden on every screen (SEC-12; the owner may take screenshots on Android 13 and newer, FE-S-23, FE-D-71), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03). — *design/security/security-design.json › data_transport_2026_12.leakage.client_side*"
   ]},
   {"heading": "15.5 Release build hardening", "level": 3},
   {"points": [
@@ -579,7 +579,7 @@
   {"heading": "15.7 Backup exclusion", "level": 3},
   {"points": [
    "Existing scaffold (inspected 2026-12-17): apps/frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; apps/frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and, since 2026-12-31, no exception for 127.0.0.1 and localhost (ADR-0068). No user-added CA trust is declared (release default = system CAs only). Release permissions (CR-SEC-04), exactly these, each with its purpose: INTERNET — the loopback engine socket and the outbound HTTPS calls (market sources, Gmail, update check); USE_BIOMETRIC — the app lock; ACCESS_NETWORK_STATE — only whether the phone is connected, so that the app can say \"no internet\" (the Developer, 2026-12-24, FE-S-32). No other permission in version 1 (no notifications — OD-AR-1; no storage, contacts, location, camera or microphone); a new permission needs a change request (devsecops_2026_12.pipeline.dependency_health). The gaps of 2026-12-17 (no INTERNET and no USE_BIOMETRIC in the main manifest) are closed; the question of localhost (HO-SEC-04) is answered: neither is allowed. — *design/security/security-design.json › data_transport_2026_12.transit.android_network_config*",
-   "recent-apps preview hidden on every screen (SEC-12; the owner may take screenshots on Android 13 and newer, FE-S-23, FE-D-62), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03). — *design/security/security-design.json › data_transport_2026_12.leakage.client_side*"
+   "recent-apps preview hidden on every screen (SEC-12; the owner may take screenshots on Android 13 and newer, FE-S-23, FE-D-71), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03). — *design/security/security-design.json › data_transport_2026_12.leakage.client_side*"
   ]},
   {"heading": "15.8 Web view settings", "level": 3},
   {"points": [

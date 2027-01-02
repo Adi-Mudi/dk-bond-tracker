@@ -3,7 +3,7 @@
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
  "version": "1.3.3",
- "versionStage": "dev.6",
+ "versionStage": "dev.7",
  "versionNote": "no-picture-in-the-list-of-open-apps",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
@@ -158,7 +158,7 @@
     },
     {
      "id": "SEC-12",
-     "text": "The app's preview in the recent-apps view is hidden on every Android version. On Android 13 and newer the owner can take screenshots; on Android 9 to 12 the phone can only block both, so screenshots are blocked there (the Developer, 2026-12-20, FE-S-23, and 2027-01-02, FE-D-62). Only the test app, whose id ends in .test, stays free on Android 9 to 12.",
+     "text": "The app's preview in the recent-apps view is hidden on every Android version. On Android 13 and newer the owner can take screenshots; on Android 9 to 12 the phone can only block both, so screenshots are blocked there (the Developer, 2026-12-20, FE-S-23, and 2027-01-02, FE-D-71). Only the test app, whose id ends in .test, stays free on Android 9 to 12.",
      "source": "V14 Data Protection; MASVS-PLATFORM"
     },
     {
@@ -457,7 +457,7 @@
      },
      {
       "id": "SEC-12",
-      "text": "The app hides its recent-apps preview with setRecentsScreenshotEnabled(false) on Android 13 (API 33) and newer, where screenshots stay allowed (FE-S-23), and with FLAG_SECURE below API 33, where screenshots are blocked too (FE-D-62); only the test app, whose id ends in .test, has no FLAG_SECURE.",
+      "text": "The app hides its recent-apps preview with setRecentsScreenshotEnabled(false) on Android 13 (API 33) and newer, where screenshots stay allowed (FE-S-23), and with FLAG_SECURE below API 33, where screenshots are blocked too (FE-D-71); only the test app, whose id ends in .test, has no FLAG_SECURE.",
       "maps_to": "ASVS V13.13; Android hardening"
      },
      {
@@ -1274,7 +1274,7 @@
    "dlp_layers": "endpoint: recent-apps preview hidden on every Android version (SEC-12), screenshots are the owner's choice from Android 13 on and blocked below, no export / share (ST-X2), allowBackup=false (SEC-13), clipboard not used for money values; network: outbound allow-list; e-mail: the alert e-mail body carries only the alert text the owner chose to receive. Cloud DLP not applicable (no cloud store).",
    "egress_alerting": "not applicable: no bulk export or download path exists; the only copy-out is the owner's encrypted Drive backup (SEC-P7).",
    "non_prod": "test fixtures are synthetic; a real bonds.db is never copied to development or CI (rule for the test plan).",
-   "client_side": "recent-apps preview hidden on every screen (SEC-12; the owner may take screenshots on Android 13 and newer, FE-S-23, FE-D-62), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03).",
+   "client_side": "recent-apps preview hidden on every screen (SEC-12; the owner may take screenshots on Android 13 and newer, FE-S-23, FE-D-71), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03).",
    "breach": "baseline breach_response + design/db/governance/retention-and-erasure.json \"Breach response\": the owner decides; supervisory 72-hour notice not applicable (personal-use exemption, no controller); if the Drive backup is exposed, it is ciphertext — the owner deletes it and rotates by disconnecting."
   }
  },
