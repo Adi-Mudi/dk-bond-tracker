@@ -183,7 +183,8 @@ def test_a_question_that_waits_on_the_page_is_seen_after_a_stopped_installation(
 def test_until_a_device_says_it_is_an_emulator_nothing_of_its_page_is_shown(tmp_path, answer):
     """A phone of a person without the name of its installed app: its silence proves no emulator."""
     adb = STANDING.replace("*getprop*) echo 1;;", f"*getprop*) {answer};;")
-    code, fault, asked = whole_run(tmp_path, adb=adb, RUNNER_TEMP=str(tmp_path / "runner"))
+    # a setting of the computer with the same name is no answer of the device
+    code, fault, asked = whole_run(tmp_path, adb=adb, RUNNER_TEMP=str(tmp_path / "runner"), EMULATOR="1")
     assert code != 0
     assert "getprop" in asked
     assert not re.search("dumpsys|screencap|uiautomator|logcat|settings|force-stop|push", asked)
