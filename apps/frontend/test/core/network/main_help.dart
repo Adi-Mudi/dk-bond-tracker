@@ -57,7 +57,7 @@ class WholeApp {
     if (withPort) _run('port').writeAsStringSync('$port');
   }
 
-  void stops() => _run('stopped').createSync();
+  void stops() => _run('running').deleteSync();
 
   Future<void> until(bool Function() there) async {
     final clock = Stopwatch()..start();

@@ -89,7 +89,7 @@ def test_FEAT118_XC6_TC27_the_file_is_read_once_and_deleted(tmp_path):
     ("name", "text"), [("no_identity", ""), ("identity", "no certificate")], ids=["the app has none", "no certificate"]
 )
 def test_FEAT118_XC6_TC27_without_a_certificate_no_port_opens(tmp_path, monkeypatch, name, text):
-    (tmp_path / "run").mkdir()
+    running = identity_help.app_starts(tmp_path)
     (tmp_path / "run" / name).write_text(text)
     with socket.socket() as free:
         free.bind(("127.0.0.1", 0))
@@ -105,4 +105,4 @@ def test_FEAT118_XC6_TC27_without_a_certificate_no_port_opens(tmp_path, monkeypa
     assert "certificate" not in json.dumps(last).replace("run/identity", "")
     with socket.socket() as one:
         assert one.connect_ex(("127.0.0.1", port)) != 0
-    assert (tmp_path / "run/stopped").exists()
+    assert not running.exists()

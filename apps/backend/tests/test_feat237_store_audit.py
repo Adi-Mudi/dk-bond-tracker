@@ -4,8 +4,8 @@ from decimal import Decimal
 import pytest
 from backend.src.features.sync import joining, limits, repository, storing
 from backend.src.features.sync.rules import SourceFacts, SourceFailed, merge
-from backend.src.shared.db import Database, StorageFull
-from stored import BOND_A, CHANGELOG, ISIN, Phone, d, rated, says
+from backend.src.shared.db import UPGRADE_SPACE, StorageFull, need_space
+from stored import BOND_A, ISIN, Phone, d, rated, says
 from test_feat237_store_fetch import ISIN_2, buy, last_run, one
 
 SOURCES = {"old app": '{"all": "oldApp"}', "owner": '{"all": "owner"}', "nothing": "{}", "unknown": '{"all": "gone"}'}
@@ -158,9 +158,9 @@ def test_FEAT237_AC8_TC62_the_open_log_of_the_file_counts_for_the_space(tmp_path
     free = [4499]
     monkeypatch.setattr("backend.src.shared.db.shutil.disk_usage", lambda _: type("Space", (), {"free": free[0]}))
     with pytest.raises(StorageFull):
-        Database(file, CHANGELOG)._need_space()
+        need_space(file, UPGRADE_SPACE)
     free[0] = 4500
-    Database(file, CHANGELOG)._need_space()
+    need_space(file, UPGRADE_SPACE)
 
 
 def test_FEAT237_AC7_TC63_not_found_keeps_the_kind_of_each_failure(phone):

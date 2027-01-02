@@ -205,10 +205,11 @@ def test_release_ignores_the_log_level(tmp_path):
 
 def test_a_foreign_file_is_refused_and_left_alone(tmp_path, monkeypatch):
     (tmp_path / "bonds.db").write_bytes(b"not a database" * 100)
+    running = identity_help.app_starts(tmp_path)
     monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
     assert main(CHANGELOG) == 3
     assert (tmp_path / "bonds.db").read_bytes() == b"not a database" * 100
-    assert (tmp_path / "run/stopped").exists()
+    assert not running.exists()
     assert not (tmp_path / "run/nonce").exists() and "db_open_failed" in log_text(tmp_path)
     log.stop()
 
@@ -271,7 +272,7 @@ def test_entry_point_runs_as_the_phone_runs_it(tmp_path, monkeypatch):
     assert used == [tmp_path / "on-device"]
 
 
-def test_stop_marker_is_written_also_after_an_unexpected_error(tmp_path, monkeypatch):
+def test_the_app_hears_of_the_end_also_after_an_unexpected_error(tmp_path, monkeypatch):
     from backend.src import app as start
 
     def broken(_):
@@ -279,9 +280,10 @@ def test_stop_marker_is_written_also_after_an_unexpected_error(tmp_path, monkeyp
 
     monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(start, "run", broken)
+    running = identity_help.app_starts(tmp_path)
     with pytest.raises(RuntimeError):
         start.main(CHANGELOG)
-    assert (tmp_path / "run/stopped").exists()
+    assert not running.exists()
 
 
 def test_error_codes_are_those_of_the_contract_catalog():
@@ -378,8 +380,9 @@ def test_a_taken_port_stops_the_start_and_names_the_reason(tmp_path, monkeypatch
         monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
         monkeypatch.setenv("DKBT_PORT", str(other.getsockname()[1]))
         identity_help.give(tmp_path)
+        running = identity_help.app_starts(tmp_path)
         assert main(CHANGELOG) == 4
     last = json.loads(log_text(tmp_path).splitlines()[-1])
     assert (last["event"], last["level"], last["key"]) == ("startup_failed", "CRITICAL", "DKBT_PORT")
-    assert (tmp_path / "run/stopped").exists()
+    assert not running.exists()
     log.stop()

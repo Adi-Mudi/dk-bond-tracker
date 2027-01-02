@@ -9,6 +9,14 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parents[3] / "config/scripts/make_identity.sh"
 
 
+def app_starts(folder: Path) -> Path:
+    """The file that the app makes before it starts the engine; the engine deletes it when it ends."""
+    running = folder / "run/running"
+    running.parent.mkdir(mode=0o700, exist_ok=True)
+    running.touch()
+    return running
+
+
 def give(folder: Path, address: str = "IP:127.0.0.1") -> ssl.SSLContext:
     """Puts both where the app puts them, and returns what the app keeps: the trust in this one certificate."""
     made = subprocess.run(  # noqa: S603 - our own script

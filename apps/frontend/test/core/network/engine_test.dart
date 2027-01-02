@@ -15,6 +15,7 @@ void main() {
   tearDown(() => dir.deleteSync(recursive: true));
 
   File key() => File('${dir.path}/run/nonce');
+  File running() => File('${dir.path}/run/running');
   File door() => File('${dir.path}/run/port');
   Future<void> writeKey(String value, [String port = '40001']) async {
     key().createSync(recursive: true);
@@ -77,7 +78,7 @@ void main() {
       final e = engine(
         (_) async {
           order.add('engine');
-          File('${dir.path}/run/stopped').createSync(recursive: true);
+          running().deleteSync();
         },
         (_) async => http.Response('', 500),
         newLock: (folder) {
@@ -103,7 +104,7 @@ void main() {
       (_) async {
         // Worse than it can be: an engine with a port although it has no lock.
         await writeKey('new');
-        if (!works) File('${dir.path}/run/stopped').createSync();
+        if (!works) running().deleteSync();
       },
       (_) async {
         asked++;
@@ -134,13 +135,18 @@ void main() {
   test('FEAT118 XC6 TC48 a phone that is full before the certificate is '
       'written is told as full', () async {
     var asked = 0;
-    Directory('${dir.path}/run').createSync();
-    // Linux says of this file that there is no space left, as a full phone does.
-    Link('${dir.path}/run/space').createSync('/dev/full');
-    final e = engine((_) async {}, (_) async {
-      asked++;
-      return http.Response('', 500);
-    }, newLock: (_) async => throw PlatformException(code: 'identity'));
+    final e = engine(
+      (_) async {},
+      (_) async {
+        asked++;
+        return http.Response('', 500);
+      },
+      newLock: (_) async {
+        // Linux says of this file that there is no space left, as a full phone.
+        Link('${dir.path}/run/space').createSync('/dev/full');
+        throw PlatformException(code: 'identity');
+      },
+    );
     await expectLater(
       e.start(release: true),
       throwsA(
@@ -185,15 +191,14 @@ void main() {
     },
   );
 
-  test('a stopped engine is noticed at once and started again', () async {
+  test('an engine that ended is noticed at once and started again', () async {
     var runs = 0;
-    final marker = File('${dir.path}/run/stopped');
     final e = engine(
       (_) async {
         if (++runs == 1) {
-          marker.createSync(recursive: true);
+          running().deleteSync();
         } else {
-          expect(marker.existsSync(), isFalse);
+          expect(running().existsSync(), isTrue);
           await writeKey('new');
         }
       },
@@ -235,7 +240,7 @@ void main() {
     );
     await e.start(release: true);
     expect(e.door, (port: 40001, nonce: 'first'));
-    File('${dir.path}/run/stopped').createSync();
+    running().deleteSync();
     await expectLater(
       e.start(release: true),
       throwsA(
@@ -296,8 +301,10 @@ void main() {
       final e = engine((_) async {
         final again = ++runs > 1;
         expect(File('${dir.path}/run/storage_full').existsSync(), isFalse);
-        for (final sign in [if (full && !again) 'storage_full', 'stopped']) {
-          File('${dir.path}/run/$sign').createSync(recursive: true);
+        if (full && !again) {
+          running().renameSync('${dir.path}/run/storage_full');
+        } else {
+          running().deleteSync();
         }
         if (raises) throw StateError('engine did not start, code 3');
       }, (_) async => http.Response('', 500));
