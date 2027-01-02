@@ -11,6 +11,7 @@ import 'package:app/features/settings/domain/entities/lock_setting.dart';
 import 'package:app/features/settings/presentation/state/lock_desk.dart';
 import 'package:app/features/settings/presentation/widgets/lock_parts.dart';
 import 'package:app/features/settings/presentation/widgets/lock_windows.dart';
+import 'package:app/features/settings/presentation/widgets/pause_window.dart';
 import 'package:app/l10n/app_localizations.dart';
 
 /// Settings: today only the switch of the app lock (FEAT-157).
