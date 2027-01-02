@@ -6,7 +6,11 @@
 # journey_engine.py); a file that would ask the real websites is refused. Both apps are taken off the emulator at the end.
 # Android may end an app in the background to get memory back. Only when its own log says so for exactly this process is the
 # whole round done again, at most 3 times; it never counts as passed. Every other end is a fault of the app and stops here.
+# DKBT_RAN=<folder> (only GitHub): as in journeys.sh, the steps of each round go there for config/scripts/check_ran.py
 set -euo pipefail
+RAN="${DKBT_RAN:-}"; WORD=none
+if [ -n "$RAN" ]; then mkdir -p "$RAN"; WORD="${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}-${API:?the version of Android}"; fi
+note() { [ -z "$RAN" ] || echo "$WORD two $*" >> "$RAN/steps"; }
 TEST_APK="${1:?usage: two_apps.sh <apk with the TEST id> <apk with the real id>}"
 REAL_APK="${2:?usage: two_apps.sh <apk with the TEST id> <apk with the real id>}"
 : "${DKBT_DEVICE:?DKBT_DEVICE is needed}"
@@ -23,8 +27,8 @@ within() {   # within <seconds> <words for adb>: no command waits for ever
   return "$code"
 }
 phone() { within 60 shell "$@" | tr -d '\r'; }
-stop() { echo "STOP: $*" >&2; exit 1; }
-mixed() { echo "STOP: $*" >&2; exit 3; }   # the apps are not apart: no end by Android explains that, so it is never tried again
+stop() { note stop; echo "STOP: $*" >&2; exit 1; }
+mixed() { note mixed; echo "STOP: $*" >&2; exit 3; }   # the apps are not apart: no end by Android explains that, so it is never tried again
 
 process_of() { phone pidof "$1" || true; }
 user_of() {   # the user number that Android gave to exactly this app; the two names begin alike
@@ -125,12 +129,14 @@ save() {   # save <app>: its own bond; Save itself puts the cursor into the empt
   phone input text 9.65; without_keyboard
   down_to "$1" "Save to Watchlist"
   until_there "$1" says "All, 1 bond" >/dev/null   # the count of the Watchlist: the form names the company too
+  note "saved $1"
 }
 begin() {   # begin <app>: a start from the icon, with its process and its port
   front "$1"; tap "$1" says Watchlist
   STARTED[$1]="$(process_of "$1")"
   [[ "${STARTED[$1]}" =~ ^[0-9]+$ ]] || stop "$1 has no process, or more than one: '${STARTED[$1]}'"
   PORT[$1]="$(engine_port "$1")"
+  note "begin $1 ${STARTED[$1]} ${PORT[$1]}"
   echo "$1: process ${STARTED[$1]}, port ${PORT[$1]}"
 }
 other() { if [ "$1" = "$TEST" ]; then echo "$REAL"; else echo "$TEST"; fi; }
@@ -142,7 +148,7 @@ only_own() {   # only_own <app>: in front it shows its own bond and never the on
   for _ in $(seq 1 15); do   # both names are looked for on one page: an empty page says nothing about a foreign bond
     page="$(shown_page)"
     if part_of "$1" "$page" holds "${COMPANY[$(other "$1")]}" >/dev/null; then mixed "$1 shows the bond of the other app"; fi
-    if part_of "$1" "$page" holds "${COMPANY[$1]}" >/dev/null; then return; fi
+    if part_of "$1" "$page" holds "${COMPANY[$1]}" >/dev/null; then note "own $1"; return; fi
     sleep 1
   done
   stop "$1 gave no page with its own bond"
@@ -154,6 +160,7 @@ together() {   # at one moment: both processes of the start and both ports, and 
     [ "$(engine_port "$one")" = "${PORT[$one]}" ] || stop "$one has another port than at its start"
   done
   [ "${PORT[$TEST]}" != "${PORT[$REAL]}" ] || mixed "both apps name the same port"
+  note "together ${STARTED[$TEST]} ${PORT[$TEST]} ${STARTED[$REAL]} ${PORT[$REAL]}"
   echo "both apps are open, each with its own engine"
 }
 alone() {   # alone <app that stays>: the other one is closed, and this one still gets answers from its engine
@@ -162,6 +169,7 @@ alone() {   # alone <app that stays>: the other one is closed, and this one stil
   fetch "$1" INE000W07013
   phone input keyevent BACK
   [ "$(engine_port "$1")" = "${PORT[$1]}" ] || stop "$1 lost its port when the other app was closed"
+  note "alone $1"
   echo "$1 goes on alone"
 }
 remember() { for one in "${!STARTED[@]}"; do echo "$one ${STARTED[$one]}"; done > "$WORK/started"; }
@@ -187,7 +195,7 @@ ended_by_android() {   # every process that is gone or new was ended for its mem
     [ "$(process_of "$one")" != "$was" ] || continue
     gone=1; sign="\[[0-9]+,$was,${one//./\\.},"
     if grep -qE "am_kill *: ${sign}-?[0-9]+,($MEMORY)[],]" <<< "$log" ||
-      grep -qE "lowmemorykiller: Kill(ing)? '[^']*' \($was\)" <<< "$log"; then echo "Android ended $one to get memory back"
+      grep -qE "lowmemorykiller: Kill(ing)? '[^']*' \($was\)" <<< "$log"; then note "ended $one"; echo "Android ended $one to get memory back"
     else echo "$one, process $was, is gone and Android did not end it for its memory" >&2; gone=2; break; fi
   done < "$WORK/started"
   if grep -E "am_(crash|anr) *: \[[0-9]+,[0-9]+,${REAL//./\\.}(\.test)?," <<< "$log" >&2; then
@@ -198,9 +206,9 @@ ended_by_android() {   # every process that is gone or new was ended for its mem
 rounds() {
   local turn code
   for turn in $(seq 1 "$ROUNDS"); do
-    : > "$WORK/started"; echo "=== round $turn"
+    : > "$WORK/started"; note "round $turn"; echo "=== round $turn"
     set +e; (set -e; round); code=$?; set -e   # not inside an "if": there bash goes on after a mistake
-    if [ "$code" = 0 ]; then echo "two apps: passed in round $turn"; return 0; fi
+    if [ "$code" = 0 ]; then note passed; echo "two apps: passed in round $turn"; return 0; fi
     if [ "$code" = 3 ] || ! ended_by_android; then stop "the two apps do not run together"; fi
   done
   stop "Android ended one of the apps in each of $ROUNDS rounds: nothing is proved"

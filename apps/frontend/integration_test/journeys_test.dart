@@ -733,11 +733,24 @@ void longList() {
 
 Future<void> main(List<String> words) async {
   startWords = words;
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   WidgetController.hitTestWarningShouldBeFatal = true;
   final support = await appFolder();
   data = ownFolder.isEmpty ? support : Directory('${support.path}/$ownFolder');
   final part = File('${data.path}/journey-part').readAsStringSync().trim();
+  // How each test of this start ended; config/scripts/check_ran.py reads it.
+  tearDownAll(() {
+    File('${data.path}/journey-results.json').writeAsStringSync(
+      jsonEncode({
+        'word': File('${data.path}/journey-word').readAsStringSync().trim(),
+        'part': part,
+        'results': {
+          for (final one in binding.results.entries)
+            one.key: one.value == 'success' ? 'success' : 'failed',
+        },
+      }),
+    );
+  });
   switch (part) {
     case '1':
       mainJourneys();
