@@ -23,7 +23,8 @@ check() {   # check <apk>: red when the id, the number, the mode or the folder i
   grep -q "^package: name='$ID' " <<< "$said" || wrong "the id is not $ID: $(head -1 <<< "$said")"
   grep -q "^package: .* versionCode='$NUMBER' " <<< "$said" || wrong "the number is not $NUMBER: $(head -1 <<< "$said")"
   if grep -q '^application-debuggable' <<< "$said"; then wrong "it is a debug file"; fi
-  [ "$(unzip -Z1 "$APK" | sed -n 's#^lib/\([^/]*\)/.*#\1#p' | sort -u | xargs)" = "arm64-v8a x86_64" ] || wrong "it is not for the two processors arm64-v8a and x86_64"
+  # only where our Dart code lies: the Python part always brings a third folder, armeabi-v7a
+  [ "$(unzip -Z1 "$APK" | sed -n 's#^lib/\([^/]*\)/libapp[.]so$#\1#p' | sort -u | xargs)" = "arm64-v8a x86_64" ] || wrong "it is not for the two processors arm64-v8a and x86_64"
   inside lib/arm64-v8a/libapp.so > "$PARTS/libapp.so" || true
   if [ ! -s "$PARTS/libapp.so" ]; then wrong "there is no compiled Dart code: no release"
   else
