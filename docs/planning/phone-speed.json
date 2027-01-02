@@ -2,11 +2,12 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-phone-speed",
  "title": "Speed of the app on the reference phone",
- "version": "0.1.0",
- "versionNote": "two-runs-on-the-phone",
+ "version": "0.2.0",
+ "versionStage": "dev.1",
+ "versionNote": "start-without-a-result",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-02",
  "blocks": [
   {"heading": "Speed of the app on the reference phone", "level": 1},
   {"text": "Two runs of the same two apps on the phone of the Developer, on 2026-12-31. The Developer allowed the test and signed the two apps. Before, between and after, the bonds and secrets of the TEST app had the same checksum, and the same TEST app came back."},
@@ -176,6 +177,17 @@
    ["19:25:32", "after scroll 3", "36.0", "1843", "1113", "normal"],
    ["19:27:07", "after scroll 5", "37.0", "1843", "1401", "normal"],
    ["19:29:57", "before scroll 2", "37.0", "1113", "1113", "all cores at 1113 MHz"]
+  ]},
+  {"heading": "7. The start of 3.5.0, 2027-01-02: no result", "level": 2},
+  {"text": "The start was to be measured again with a release file of commit 7e53a78c1 on the same phone: 500 invented bonds, one start that warms up and 10 counted ones, the goal reached when the slowest needs at most 3500 ms. A counted start in which core 5 stood at 1113 MHz for 99 % of its time or more gives no result. The tester made two runs. Both gave no result, so no time is written here."},
+  {"columns": ["Run of the tester", "Time", "Before the starts", "What happened"], "rows": [
+   ["1", "06:18 to 06:21", "no rest; battery 33 degrees shortly before", "10 of 10 counted starts at 1113 MHz: no result"],
+   ["2", "06:26 to 06:35", "423 s of rest; battery 31 degrees; then 95 % of one second of work at 1900 MHz or more", "the start that warms up 20 % at 1113 MHz, counted start 1 at 99 %: stopped there, no result"]
+  ]},
+  {"points": [
+   "Two runs of the main Claude before these were stopped at the word of the Developer. Their numbers were not read and do not count.",
+   "The cause is not known. 1113 MHz is also the lowest speed of this core, so the phone may choose it itself and need not be slowed down. After run 1 the phone allowed it 1958 MHz; during a start this was not read.",
+   "The goal of NFR-PERF-004 is neither reached nor missed by 3.5.0. Point 01-01-07 6.3 of the kit audit stays open."
   ]}
  ]
 }
