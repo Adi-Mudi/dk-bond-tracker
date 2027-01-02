@@ -141,6 +141,21 @@ def test_FEAT237_XC18_TC134_a_passed_end_date_is_filled_only_by_a_day_to_come(ph
     assert (found.facts.maturity_on, found.given_by["maturity_on"]) == (d(17), "cdsl"), "its own day counts again"
 
 
+def test_FEAT237_XC18_TC134_a_passed_end_date_is_filled_by_one_that_is_today(phone):
+    phone.fetch(says("cdsl", maturity_on=d(17)))
+    found = phone.fetch(says("bse", maturity_on=d(20)), cdsl=SourceFailed("timeout"))
+    assert (found.facts.maturity_on, found.given_by["maturity_on"]) == (d(20), "bse"), "today has not passed yet"
+
+
+def test_FEAT237_XC18_TC134_an_empty_end_date_is_filled_also_when_its_website_is_silent(phone):
+    """The row still names the website of a date that is gone."""
+    phone.fetch(says("cdsl", maturity_on=d(19, 1, 2031)))
+    phone.run("UPDATE bond_instrument SET maturity_on = NULL")
+    assert phone.rows("SELECT json_extract(field_sources, '$.maturity_on') FROM bond_instrument") == [("cdsl",)]
+    found = phone.fetch(says("bse", maturity_on=d(19, 1, 2032)), cdsl=SourceFailed("timeout"))
+    assert (found.facts.maturity_on, found.given_by["maturity_on"]) == (d(19, 1, 2032), "bse")
+
+
 CALL = {"can_end_early": True}
 JUMPS = {  # a fact, what its own website says, and what another one says each time
     "end date": ("maturity_on", {"maturity_on": d(19, 1, 2031)}, {"maturity_on": d(19, 1, 2032)}),
@@ -226,6 +241,18 @@ def test_FEAT237_XC18_TC131_a_call_day_fills_an_empty_one_and_a_passed_one_and_r
     assert beside_a_silent_cdsl(2030) == (d(21),)
     phone.now += dt.timedelta(days=5)
     assert beside_a_silent_cdsl(2030) == (d(1, 6, 2030),), "it has passed"
+
+
+def test_FEAT237_XC18_TC131_a_call_day_stays_while_the_website_of_the_early_end_is_silent(phone):
+    """CDSL filled the day and answers once without the bond; Bond Central says a sooner day."""
+    day, sooner = (CALL | {"call_days": (d(1, 6, year),)} for year in (2029, 2028))
+    silent = {"indiabondinfo": SourceFailed("timeout")}
+    phone.fetch(says("indiabondinfo", **CALL))
+    shown = [
+        phone.fetch(one, **silent).facts.call_days
+        for one in (says("cdsl", **day), says("bondcentral", **sooner), says("cdsl", **day))
+    ]
+    assert shown == [(d(1, 6, 2029),)] * 3
 
 
 @pytest.mark.parametrize("name", ["unsecured", "early end", "paid last"])
