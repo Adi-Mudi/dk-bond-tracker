@@ -288,7 +288,7 @@ case "$asked" in
 esac"""
 
 
-def run_it(tmp_path, *more, adb=GOOD, **names):
+def run_it(tmp_path, *more, adb=GOOD, script=None, **names):
     """The real script with a clock that does not wait, in a folder of its own."""
     for name, words in {
         "adb": adb,
@@ -305,10 +305,10 @@ def run_it(tmp_path, *more, adb=GOOD, **names):
     (tmp_path / "on-the-phone").write_text("kept.apk", encoding="utf-8")
     work = tmp_path / "project"
     work.mkdir()
-    env = {k: v for k, v in os.environ.items() if k not in {"RUNNER_TEMP", "DKBT_SPEED"}}
+    env = {k: v for k, v in os.environ.items() if k not in {"RUNNER_TEMP", "DKBT_SPEED", "DKBT_RAN"}}
     path = f"{tmp_path}:{os.environ['PATH']}"
     ran = subprocess.run(
-        ["bash", ROOT / "config/scripts/journeys.sh", tmp_path / "app.apk", *more],
+        ["bash", script or ROOT / "config/scripts/journeys.sh", tmp_path / "app.apk", *more],
         env={**env, "PATH": path, "DKBT_DEVICE": "emulator-1", "ANDROID_HOME": str(tmp_path / "sdk"), **names},
         cwd=work,
         stdin=subprocess.DEVNULL,

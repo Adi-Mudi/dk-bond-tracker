@@ -2,6 +2,8 @@
 
 Usage: check_ran.py <check> <result list>    check: test or engine-tests (JUnit XML of pytest, with -o junit_family=xunit1)
                                              or app-tests (the JSON lines of flutter test --file-reporter)
+       check_ran.py phone-first <folder>     what journeys.sh and two_apps.sh wrote down on the phone with DKBT_RAN
+       check_ran.py phone-journeys <folder>  the same, and what the app itself wrote about its tests
        check_ran.py renew <report>           takes the numbers of a green report of GitHub into docs/build/test-report-base.json
 It first writes test-report.json beside the list and a short table on the page of the run, and then judges.
 exit 1: the list is missing, broken or not finished, a test in it failed, a named test of this check did not run, was
@@ -35,6 +37,38 @@ BAITS = {
 }
 LOCK = "test/feat236_test_app_without_lock_test.dart"  # release_tests.sh runs it as the real app and as the TEST app
 DART_VALUE = re.compile(r"(?<!\\)\$(?:\w+|\{[^}]*\})")
+
+
+PHONES = ("phone-first", "phone-journeys")
+JOURNEYS = "apps/frontend/integration_test/journeys_test.dart"
+REAL, TRIAL = "com.dkbondtracker.app", "com.dkbondtracker.app.test"
+PARTS = {
+    "journeys": ("11", "1", "2", "3", "4", "8", "9", "10"),
+    "update": ("5", "6", "11", "7"),
+}  # journeys.sh, each start
+CLOSED = "3"  # this part closes its app, so only the script can tell its end
+# the steps of one round of two_apps.sh
+ROUND = (
+    *(
+        f"begin {TRIAL}",
+        f"saved {TRIAL}",
+        f"begin {REAL}",
+        f"saved {REAL}",
+        f"own {TRIAL}",
+        f"own {REAL}",
+        f"own {TRIAL}",
+    ),
+    *(
+        "together",
+        f"own {REAL}",
+        f"alone {REAL}",
+        f"begin {TRIAL}",
+        "together",
+        f"own {TRIAL}",
+        f"alone {TRIAL}",
+        "passed",
+    ),
+)
 
 
 class Broken(Exception):
@@ -80,12 +114,93 @@ def of_flutter(text, root):
     return out, [] if end else ["the run itself says that it failed"]
 
 
-def read(check, ran, root=ROOT):
+def lock_seen(steps):
+    """The finished apps: the TEST app open twice, the real app locked twice, then the PIN, then open. Nothing else."""
+    real, trial = re.escape(REAL), re.escape(TRIAL)
+    good = rf"({trial} open;){{2}}({real} (locked|asks|asks locked);){{2}}({real} pin;)+{real} open;"
+    return re.fullmatch(good, "".join(f"{one};" for one in steps)) is not None
+
+
+def round_seen(steps):
+    """Only the last round of two_apps.sh counts; one before it only when Android itself ended an app in it."""
+    rounds = [[]]
+    for one in steps:
+        if one.startswith("round "):
+            rounds.append([])
+        else:
+            rounds[-1].append(one)
+    before, last = rounds[1:-1], rounds[-1]
+    if (
+        rounds[0]
+        or len(rounds) < 2
+        or "mixed" in steps
+        or any(not any(one.startswith("ended ") for one in its) for its in before)
+    ):
+        return False
+    if [" ".join(one.split(" ")[: 1 if one.startswith("together") else 2]) for one in last] != list(ROUND):
+        return False
+    started = {}
+    for one in last:
+        what, *words = one.split(" ")
+        if what == "begin":
+            started[words[0]] = words[1:]
+        elif what == "together":
+            test, real = started[TRIAL], started[REAL]
+            numbers = all(part.isdigit() for part in words) and len(words) == 4
+            if not numbers or words != [*test, *real] or test[0] == real[0] or test[1] == real[1]:
+                return False
+    return True
+
+
+def of_phone(check, folder, around):
+    """What the two scripts saw and what the app wrote, each with the word of this run."""
+    missing = [one for one in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "API") if not around.get(one)]
+    if missing:
+        raise Broken(f"nobody knows which run this is: {', '.join(missing)}")
+    word = "-".join(around[one] for one in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "API"))
+    lines = [one.split(" ", 2) for one in folder.joinpath("steps").read_text(encoding="utf-8").splitlines()]
+    if any(one[0] != word for one in lines):
+        raise Broken("a line is of another run or phone")
+    steps = {way: [one[2] for one in lines if one[1] == way] for way in ("finished", "two", *PARTS)}
+    if check == "phone-first":
+        return [
+            ("config/scripts/journeys.sh", "finished_apps", "", PASSED if lock_seen(steps["finished"]) else FAILED),
+            ("config/scripts/two_apps.sh", "together", "", PASSED if round_seen(steps["two"]) else FAILED),
+        ], []
+    out, bad = [], []
+    for way, parts in PARTS.items():
+        bad += [f"journeys.sh ({way}) stopped"] if "stop" in steps[way] else []
+        for part in parts:
+            ended = [one.split(" ", 2)[1:] for one in steps[way] if one.startswith(f"{part} ")]
+            if len(ended) != 1 or ended[0][0] != ("closed" if part == CLOSED else "passed"):
+                bad.append(f"journeys.sh ({way}) has no good end of part {part}")
+            elif part == CLOSED:
+                out.append((JOURNEYS, "the app was closed", f"{way} {part}", PASSED))
+            else:
+                made = json.loads(folder.joinpath(f"{way}-{part}.json").read_text(encoding="utf-8"))
+                if (made["word"], made["part"]) != (word, part) or not made["results"]:
+                    raise Broken(f"{way}-{part}.json is not the list of this start")
+                skipped = "~" in ended[0][1] or not ended[0][1]
+                for name, end in made["results"].items():
+                    out.append(
+                        (
+                            JOURNEYS,
+                            name,
+                            f"{way} {part}",
+                            FAILED if end != "success" else SKIPPED if skipped else PASSED,
+                        )
+                    )
+    return out, bad
+
+
+def read(check, ran, root=ROOT, around=os.environ):
     """The tests of the list, and what is wrong with the whole run. Raises Broken."""
     try:
+        if check in PHONES:
+            return of_phone(check, ran, around)
         text = ran.read_text(encoding="utf-8")
         tests, bad = of_pytest(check, text) if check in TOPS else of_flutter(text, root)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, ElementTree.ParseError) as fault:
+    except (OSError, ValueError, LookupError, TypeError, AttributeError, ElementTree.ParseError) as fault:
         raise Broken(f"no finished result list: {type(fault).__name__}") from fault
     if not tests:
         raise Broken("not one test ran")
@@ -96,6 +211,8 @@ def fits(wanted, file, name, group):
     """Is this the named test? A name of Dart with $ stands for every value."""
     if file != wanted["file"]:
         return False
+    if file.endswith(".sh"):
+        return name == wanted["name"]
     if file.endswith(".py"):
         return not group and name.partition("[")[0] == wanted["name"]
     pieces = [re.escape(re.sub(r"\\(.)", r"\1", one)) for one in DART_VALUE.split(wanted["name"])]
@@ -108,7 +225,12 @@ def named(wanted, tests):
     passed, cases = found.count(PASSED), wanted.get("cases", 1)
     if not found:
         return "did not run"
-    if len(found) > 1 and wanted["file"].endswith(".dart") and not DART_VALUE.search(wanted["name"]):
+    if (
+        len(found) > 1
+        and wanted["file"].endswith(".dart")
+        and wanted["file"] != JOURNEYS
+        and not DART_VALUE.search(wanted["name"])
+    ):
         return "is not clear: two tests have this name"
     if other := next((one for one in (FAILED, SKIPPED) if one in found), None):
         return f"was {other}" if other == SKIPPED else other
@@ -133,6 +255,13 @@ def judge(check, ran, book, root=ROOT):
     return bad + faults_of(check, ran, tests, book)
 
 
+def runs(check, test):
+    """Is this check the one that runs the named test? The fault list says journey-tests for both jobs of the phones."""
+    if check in PHONES:
+        return test["check"] == "journey-tests" and (test["file"] == JOURNEYS) == (check == "phone-journeys")
+    return test["check"] == check
+
+
 def faults_of(check, ran, tests, book):
     out = [
         f"{file or 'no file'}: {' '.join([group, name]).strip()} failed"
@@ -140,7 +269,7 @@ def faults_of(check, ran, tests, book):
         if state == FAILED
     ]
     for fault in (one for one in book["faults"] if one["state"] == "guarded"):
-        for test in (one for one in fault["tests"] if one["check"] == check):
+        for test in (one for one in fault["tests"] if runs(check, one)):
             if wrong := named(test, tests):
                 out.append(f"{fault['id']}: {test['file']}: {test['name']!r} {wrong}")
     return out + (as_a_release(ran) if check == "app-tests" else [])
@@ -257,7 +386,7 @@ def run_it(check, ran, around=os.environ, root=ROOT):
     book = json.loads((root / check_fault_list.RECORD).read_text(encoding="utf-8"))
     broken, tests, bad = None, [], []
     try:
-        tests, bad = read(check, ran, root)
+        tests, bad = read(check, ran, root, around)
     except Broken as fault:
         broken = str(fault)
     made = report(check, tests, broken, around, datetime.now(UTC).date().isoformat())
@@ -288,7 +417,7 @@ def run_it(check, ran, around=os.environ, root=ROOT):
 def main(args):
     if len(args) == 2 and args[0] == "renew":
         return renew(Path(args[1]))
-    if len(args) != 2 or args[0] not in (*TOPS, "app-tests"):
+    if len(args) != 2 or args[0] not in (*TOPS, *PHONES, "app-tests"):
         print(__doc__)
         return 2
     bad = run_it(args[0], Path(args[1]))
