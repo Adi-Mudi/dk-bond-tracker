@@ -327,7 +327,9 @@ int _left(
   final isSold = payments.any(
     (one) => one.paymentType == engine.PayoutType.earlyExit,
   );
-  final isLast = line != null && line.date == detail.bond.maturityDate;
+  final isLast =
+      line?.cycleNumber != null &&
+      isMonthOf(dayOrNull(detail.bond.maturityDate), monthFrom(line!.month));
   if (isSold && isLast || payments.any(_hidesPrincipal)) return 0;
   final came = payments.fold(0, (sum, one) => sum + _paise(one.principal));
   return math.max(0, _principal(detail.bond) - came);

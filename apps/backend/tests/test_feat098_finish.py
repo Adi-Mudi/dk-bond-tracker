@@ -92,6 +92,20 @@ def test_FEAT098_TC80_an_older_payout_still_brings_principal_after_an_exit(engin
     assert pay(engine, "2026-10", 572, "interestPlusPrincipal").status_code == 201
 
 
+def test_FEAT098_TC89_the_saved_last_payout_has_the_day_of_its_money(sold_at_the_end):
+    """Its month still names the last payout: the app must not look for it by the day. Saved, nothing more is accepted."""
+    answer = pay(sold_at_the_end, "2026-11", 72, creditDate="2026-11-17")
+    assert answer.status_code == 201, answer.json
+    told = detail(sold_at_the_end, "finance").json
+    last = next(one for one in told["payouts"] if one["month"] == told["bond"]["maturityDate"][:7])
+    assert (told["bond"]["maturityDate"], last["date"], last["state"]) == (ENDED, "2026-11-17", "paid")
+    assert (last["cycleNumber"], rupees(last["scheduledPrincipal"])) == (2, 0)
+    before = sold_at_the_end.everything()
+    for kind, amount in ((None, 72), ("grossInterest", 80), ("principalOnly", 50), ("maturityRedemption", 122)):
+        assert pay(sold_at_the_end, "2026-11", amount, kind).status_code == 409, kind
+    assert sold_at_the_end.everything() == before
+
+
 @pytest.fixture
 def old(engine):
     """The old app saved the maturity of 2,000 rupees without its principal and without a day. September is missing."""

@@ -370,6 +370,49 @@ void main() {
     expect(matchType(80000, last).type, PaymentType.grossInterest);
   });
 
+  Json soldOn(String day) => savedRow('h1', '2027-01', {
+    'paymentType': 'earlyExit',
+    'amount': rupeesOf(50000),
+    'exitDate': day,
+    'creditDate': null,
+    'tds': null,
+    'principal': null,
+    'interest': null,
+  });
+
+  test('FEAT098 TC89 the saved last payout stays the last one', () async {
+    for (final credited in ['2026-12-15', '2026-12-17', '2027-01-04']) {
+      engine
+        ..bonds = [
+          housingBond({'maturityDate': '2026-12-15', 'status': 'Matured'}),
+        ]
+        ..payments = [
+          savedRow('h1', '2026-12', {'creditDate': credited}),
+          soldOn('2026-12-20'),
+        ];
+      final last = await store.payment('h1', december);
+      expect(last.saved, isA<ReceivedPayment>(), reason: credited);
+      expect((last.isLast, last.principalMinor), (true, 0), reason: credited);
+      expect(offeredTypes(10072000, last), [
+        PaymentType.netInterest,
+        PaymentType.grossInterest,
+      ], reason: credited);
+    }
+  });
+
+  test('FEAT098 TC89 an older payout that came on the last day', () async {
+    engine
+      ..bonds = [
+        housingBond({'maturityDate': '2026-12-15'}),
+      ]
+      ..payments = [
+        savedRow('h1', '2026-11', {'creditDate': '2026-12-15'}),
+        soldOn('2026-12-20'),
+      ];
+    final older = await store.payment('h1', DateTime.utc(2026, 11));
+    expect((older.isLast, older.principalMinor), (false, 10000000));
+  });
+
   test('FEAT098 TC82 the state of the bond says that it is finished', () async {
     engine.bonds = [
       housingBond({'status': 'Matured', 'dangerReason': null}),
