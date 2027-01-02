@@ -516,8 +516,19 @@ class Computer(Project):
         self.git("worktree", "add", "-q", "--detach", "../loose", "feat")
         self.git("switch", "-qc", "773-new")
         self.places |= {name: self.folder / name for name in ("old", "loose")}
-        self.git("config", "core.hooksPath", str(self.folder / "lock/tools/git-hooks"))
+        self.path = str(self.folder / "lock/tools/git-hooks")
+        self.git("config", "core.hooksPath", self.path)
         return self
+
+    def ask(self, *words, where=None, want=0):
+        code, out = self.run("python3", "-B", str(self.top / "config/scripts/issue_number.py"), *words, where=where)
+        assert code == want, out
+        assert "Traceback" not in out
+        return out
+
+    def counts(self, where=None):
+        """The path that git really takes."""
+        return self.git("config", "core.hooksPath", where=where)
 
 
 @pytest.fixture(scope="module")
@@ -620,20 +631,123 @@ def test_a_refusal_says_the_next_step_in_one_line(computer):
         assert computer.run("python3", "-B", program, "--form", where=old)[0] == 0  # it works from every place
 
 
-def setup(computer):
-    code, out = computer.run("python3", "-B", "config/scripts/issue_number.py", "setup")
-    assert code == 0, out
-    return computer.git("config", "core.hooksPath"), out
+OLD_SETUP = ("git", "config", "core.hooksPath", "tools/git-hooks")  # line 14 of setup.sh in every branch from before #799
+
+
+def test_an_old_make_setup_does_not_switch_the_lock_off(computer):
+    for place in computer.places.values():
+        assert computer.run(*OLD_SETUP, where=place)[0] == 0
+        for where in computer.places.values():
+            assert computer.counts(where) == computer.path
+            computer.refused("commit", "--allow-empty", "-m", "docs: a change", word=NO_ISSUE, where=where)
+        computer.ask("lock", where=place)
+
+
+def test_an_old_make_setup_changes_nothing_when_git_had_no_path_before(computer):
+    """Then git writes a new line, and it must not come behind ours, also when somebody had an include of their own."""
+    computer.ask("lock-off")
+    computer.git("config", "--local", "--unset", "core.hooksPath")
+    config = computer.top / ".git/config"
+    config.write_text("[include]\n\tpath = own.config\n" + config.read_text(encoding="utf-8"), encoding="utf-8")
+    computer.ask("lock-on", "../lock")
+    computer.run(*OLD_SETUP)
+    assert computer.counts() == computer.path
+    assert computer.git("config", "--local", "--get-all", "include.path").split() == ["own.config", "hooks-lock.config"]
+
+
+def test_lock_on_and_lock_off_leave_every_other_line(computer):
+    config = computer.top / ".git/config"
+    computer.ask("lock-off")
+    assert computer.counts() == "tools/git-hooks"
+    config.write_text(config.read_text(encoding="utf-8") + "# a note\n[alias]\n\tx = status   ; why\n[core]\n", encoding="utf-8")
+    config.chmod(0o600)
+    before = config.read_text(encoding="utf-8")
+    computer.ask("lock-on", "../lock")
+    on = config.read_text(encoding="utf-8")
+    assert on == before + "[include]\n\tpath = hooks-lock.config\n"
+    computer.ask("lock-on", "../lock", where=computer.top)  # again, and from another place
+    computer.ask("lock-on", str(computer.folder / "lock"), where=computer.places["loose"])
+    assert config.read_text(encoding="utf-8") == on
+    assert config.stat().st_mode & 0o777 == 0o600
+    assert computer.path in computer.ask("lock-on", "../lock")
+    assert "tools/git-hooks" in computer.ask("lock-off", where=computer.places["old"])
+    assert config.read_text(encoding="utf-8") == before
+    assert not (computer.top / ".git/hooks-lock.config").exists()
+    assert "no fixed folder" in computer.ask("lock-off")
+
+
+def test_lock_on_wins_again_after_somebody_wrote_behind_it(computer):
+    config = computer.top / ".git/config"
+    config.write_text(config.read_text(encoding="utf-8") + "[core]\n\thooksPath = tools/git-hooks\n", encoding="utf-8")
+    assert computer.counts() == "tools/git-hooks"
+    computer.ask("lock-on", "../lock")
+    assert computer.counts() == computer.path
+    assert config.read_text(encoding="utf-8").count("hooks-lock.config") == 1
+
+
+def test_lock_on_waits_for_no_other_git_and_breaks_nothing(computer):
+    computer.ask("lock-off")
+    config, busy = computer.top / ".git/config", computer.top / ".git/config.lock"
+    before = config.read_text(encoding="utf-8")
+    busy.write_text("another git", encoding="utf-8")
+    computer.ask("lock-on", "../lock", want=1)
+    assert busy.read_text(encoding="utf-8") == "another git"
+    assert config.read_text(encoding="utf-8") == before
+
+
+@pytest.mark.parametrize("name", ["tools/git-hooks/commit-msg", "tools/git-hooks/pre-commit", "tools/git-hooks/pre-push",
+                                  "tools/git-hooks/reference-transaction", "config/scripts/issue_number.py"])  # fmt: skip
+def test_a_folder_that_is_not_complete_is_refused(computer, name):
+    computer.ask("lock-off")
+    (computer.folder / "lock" / name).unlink()
+    before = (computer.top / ".git/config").read_text(encoding="utf-8")
+    assert Path(name).name in computer.ask("lock-on", "../lock", want=3)
+    assert (computer.top / ".git/config").read_text(encoding="utf-8") == before
+    assert not (computer.top / ".git/hooks-lock.config").exists()
+
+
+def test_lock_on_needs_a_folder_that_is_there(computer):
+    assert "nowhere" in computer.ask("lock-on", "../nowhere", want=3)
+    assert computer.counts() == computer.path
+
+
+def setup(computer, want=0):
+    out = computer.ask("setup", want=want)
+    return computer.run("git", "config", "core.hooksPath")[1].strip(), out
 
 
 def test_setup_leaves_the_fixed_folder(computer):
-    path = str(computer.folder / "lock/tools/git-hooks")
     now, out = setup(computer)
-    assert now == path
-    assert path in out
+    assert now == computer.path
+    assert computer.path in out
+    assert "switched on" not in out
 
 
 def test_setup_says_it_when_the_fixed_folder_is_missing(computer):
+    """It cannot repair that, so it says what to do and does not say that all is good."""
+    computer.git("worktree", "lock", "../lock")
+    (computer.folder / "lock").rename(computer.folder / "gone")
+    before = (computer.top / ".git/config").read_text(encoding="utf-8")
+    computer.git("config", "--local", "--unset", "core.hooksPath")  # setup must not write it again
+    now, out = setup(computer, want=3)
+    assert (computer.top / ".git/config").read_text(encoding="utf-8") == before.replace("\thooksPath = tools/git-hooks\n", "")
+    assert now == computer.path
+    assert "is missing" in out
+    assert "git runs no hook" in out
+    assert "lock-on" in out
+    assert "switched on" not in out
+    computer.git("worktree", "add", "-q", "-f", "-f", "--detach", "../lock", "feat")  # as the README says it
+    computer.ask("lock-on", "../lock")
+    computer.ask("lock")
+
+
+def test_setup_repairs_a_path_that_somebody_typed(computer):
+    """Without lock-on the path stands only in .git/config: setup keeps a good one and repairs a bad one, and says both."""
+    computer.ask("lock-off")
+    computer.git("config", "core.hooksPath", computer.path)
+    now, out = setup(computer)
+    assert now == computer.path
+    assert computer.path in out
     (computer.folder / "lock").rename(computer.folder / "gone")
     now, out = setup(computer)
     assert now == "tools/git-hooks"
@@ -643,11 +757,21 @@ def test_setup_says_it_when_the_fixed_folder_is_missing(computer):
 
 def test_setup_switches_a_new_clone_on(computer):
     computer.git("config", "--unset", "core.hooksPath")
-    computer.git("config", "--global", "core.hooksPath", str(computer.folder / "lock/tools/git-hooks"))  # of this person, not of the project
+    computer.git("config", "--global", "core.hooksPath", computer.path)  # of this person, not of the project
     now, out = setup(computer)
     assert now == "tools/git-hooks"
     assert "switched on" in out
     computer.refused("commit", "--allow-empty", "-m", "docs: a change", word=NO_ISSUE)
+
+
+def test_setup_says_nothing_wrong_when_another_setting_wins(computer):
+    computer.ask("lock-off")
+    computer.git("config", "extensions.worktreeConfig", "true")
+    computer.git("config", "--worktree", "core.hooksPath", computer.path)
+    now, out = setup(computer, want=3)
+    assert now == computer.path
+    assert "another setting of git wins" in out
+    assert "switched on" not in out
 
 
 def test_make_setup_uses_it():
