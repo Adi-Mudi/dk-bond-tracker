@@ -348,3 +348,98 @@ def test_a_phone_test_in_a_part_that_is_not_run_is_red(tmp_path, file, old, new)
     (tmp_path / file).write_text(text.replace(old, new), encoding="utf-8")
     assert look.problems({"faults": [fault]}, tmp_path) != []
     assert "journeys.sh does not run" in look.check_gap(fault["tests"][0], tmp_path)
+
+
+def small_project(top, file, whole, name):
+    """A project with this one named test, its sum and the real workflows."""
+    for one in {look.BUILDS, look.JOURNEYS, *(one[2] for one in look.CHECKS)}:
+        (top / one).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / one, top / one)
+    (top / file).parent.mkdir(parents=True, exist_ok=True)
+    (top / file).write_text(whole, encoding="utf-8")
+    check = next(one[1] for one in look.CHECKS if file.startswith(one[0]))
+    own = look.tests_of(top / file)[name][0]
+    test = {"file": file, "name": name, "check": check, "sha256": look.sum_of(own)}
+    return {"faults": [{"id": "1", "state": "guarded", "tests": [test]}]}
+
+
+def test_the_list_itself_sees_a_conftest_that_switches_off(tmp_path):
+    book = small_project(tmp_path, "tests/integration/a.py", PYTHON, "test_it")
+    assert look.problems(book, tmp_path) == []
+    (tmp_path / "tests/conftest.py").write_text("collect_ignore = ['integration/a.py']\n", encoding="utf-8")
+    bad = look.problems(book, tmp_path)
+    assert len(bad) == 1 and "tests/conftest.py says collect_ignore" in bad[0]
+
+
+@pytest.mark.parametrize(
+    "more",
+    [
+        "--deselect tests/a.py::test_it",
+        "--ignore=tests/a.py",
+        "--ignore-glob='*a.py'",
+        "-k other",
+        "--collect-only",
+    ],
+)
+def test_a_word_of_the_workflow_that_takes_out_tests_is_red(tmp_path, more):
+    book = small_project(tmp_path, "tests/a.py", PYTHON, "test_it")
+    flow = tmp_path / ".github/workflows/ci.yml"
+    text = flow.read_text(encoding="utf-8")
+    for line in ("pytest tests -q -m 'not remote'", "pytest tests"):
+        flow.write_text(text.replace(line, f"{line} {more}", 1), encoding="utf-8")
+        bad = look.problems(book, tmp_path)
+        assert len(bad) == 1 and "no longer runs all of tests/" in bad[0], bad
+    flow.write_text(text.replace("    steps:", f"    env:\n      PYTEST_ADDOPTS: {more}\n    steps:", 1), encoding="utf-8")
+    assert look.problems(book, tmp_path) != []
+    flow.write_text(text.replace("run: |\n          if [ ! -d tests ]", "run: |   # --ignore is a word of this note\n          if [ ! -d tests ]"), encoding="utf-8")
+    assert look.problems(book, tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "  int one() { return 1; }",
+        "  const files = 'lib/*.dart';",
+        "  const words = 'skip: this, return later';",
+        """  const words = "it's a text with tags: and break";""",
+        "  const path = r'\\';",
+        "  one();   // the tags: of the list, and no return",
+    ],
+)
+def test_an_honest_line_before_a_named_test_changes_nothing(tmp_path, line):
+    book = small_project(tmp_path, "apps/frontend/test/a.dart", DART, "it")
+    for before in ("  group(", "      test("):
+        (tmp_path / "apps/frontend/test/a.dart").write_text(DART.replace(before, f"{line}\n{before}", 1), encoding="utf-8")
+        bad = look.problems(book, tmp_path)
+        assert all("has another text" in one for one in bad), bad
+        assert before != "  group(" or bad == []
+
+
+def test_the_name_of_a_shell_part_in_a_sentence_changes_nothing(tmp_path):
+    book = small_project(tmp_path, "config/scripts/two_apps.sh", SHELL, "look")
+    file = tmp_path / "config/scripts/two_apps.sh"
+    for more in ('echo "a second look at the page"\n', "echo we look once more\n", 'stop "no look, no proof"\n'):
+        file.write_text(SHELL + more, encoding="utf-8")
+        assert look.problems(book, tmp_path) == []
+    for more in ("look\n", "true && look\n", 'x="$(look)"\n', "if ! look; then :; fi\n", "  (look) || true\n", "trap look EXIT\n"):
+        file.write_text(SHELL + more, encoding="utf-8")
+        assert "has another text" in look.problems(book, tmp_path)[0], more
+    file.write_text(SHELL + 'echo "first wait, then look"\n', encoding="utf-8")
+    assert "use another word there" in look.problems(book, tmp_path)[0]
+
+
+def test_a_test_that_is_off_says_what_to_write_differently(tmp_path):
+    book = small_project(tmp_path, "apps/frontend/test/a.dart", DART, "it")
+    file = tmp_path / "apps/frontend/test/a.dart"
+    file.write_text(DART.replace("  part();", "  /* a note */\n  part();", 1), encoding="utf-8")
+    assert "write it in another way, or put the named test into a file of its own" in look.problems(book, tmp_path)[0]
+    file.write_text(DART.replace("  group(", "  if (1 > 2) {\n    return;\n  }\n  group(", 1), encoding="utf-8")
+    assert "move the return, break or continue behind the test" in look.problems(book, tmp_path)[0]
+
+
+def test_the_list_says_what_stops_a_merge_today(capsys):
+    """The setting of GitHub that makes journeys-green a required check is still to come (issue 705)."""
+    assert "journey-tests does not stop a merge yet" in BOOK["rule"]
+    assert "#705 plans this setting" in BOOK["rule"]
+    look.main([])
+    assert "journey-tests does not stop a merge yet" in capsys.readouterr().out
