@@ -2,10 +2,11 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "1.0.6",
- "versionNote": "records-kept-as-json",
+ "version": "1.0.7",
+ "versionStage": "dev.1",
+ "versionNote": "the-test-app-by-its-id",
  "owner": "the Developer",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-02",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "LOCKED WITH CONDITIONS — PROVISIONAL (2026-12-17)",
@@ -188,7 +189,7 @@
   {
    "id": "HO-OBS-07",
    "to": "deployment design owner (change request) — only if OD-OBS-1 (a) is chosen",
-   "item": "Set debuggable true on the .staging variant only (HO-DEP-01), keep release non-debuggable; record that staging logs are readable over USB for SLO measurement.",
+   "item": "Only if the Developer changes ADR-0074 for it: make the logs of the TEST app (com.dkbondtracker.app.test) readable over USB for the SLO measurement. Today the TEST app is made like a release and is not debuggable, like the real app; config/scripts/check_built_app.py refuses a debug TEST app outside the journeys. The real app is never debuggable.",
    "status": "open (waits for OD-OBS-1)",
    "raised": "2026-12-17"
   }
@@ -781,8 +782,8 @@
   {
    "id": "OD-OBS-1",
    "for": "Developer (final sign-off)",
-   "question": "Which build is measured for the SLOs? Only a debuggable build's logs can be read over USB (errors-detail S9-L5-7.13) and the app has no export (owner ruling). The deployment design (locked) defines Staging as the release-signed build with debuggable false, and the release build is never debuggable — so today no build that the SLO queries count (buildType ≠ debug) can be read. Options: (a) make only the .staging variant debuggable and use it as the Developer's everyday app on their own device (errors-detail S9-L6-8.9 \"the Developer's own device\") — needs a deployment change request (HO-DEP-01 variant settings); (b) measure a debug build on the Developer's device and drop the debug exclusion from the SLO queries (less realistic performance); (c) add an owner-started export — against the owner ruling (no export surfaces).",
-   "default": "recommended (a): debuggable .staging variant on the Developer's own device, by deployment change request; release stays non-debuggable",
+   "question": "Which build is measured for the SLOs? Only a debuggable build's logs can be read over USB (errors-detail S9-L5-7.13) and the app has no export (owner ruling). Staging is the TEST app (com.dkbondtracker.app.test), made like a release and not debuggable (ADR-0074), and the real app is never debuggable — so today no build that the SLO queries count (buildType ≠ debug) can be read. Options: (a) make the logs of the TEST app readable and measure it on the Developer's own device (errors-detail S9-L6-8.9) — needs a new decision, because ADR-0074 makes the TEST app like a release; (b) measure a debug build, the DEV app, on the Developer's device and drop the debug exclusion from the SLO queries (less realistic performance); (c) add an owner-started export — against the owner ruling (no export surfaces).",
+   "default": "none that fits today: the earlier recommendation, a debuggable test build, is withdrawn, because the TEST app is made like a release (ADR-0074). Until the Developer decides, no finished TEST app or real app is debuggable.",
    "raised": "2026-12-17"
   }
  ],

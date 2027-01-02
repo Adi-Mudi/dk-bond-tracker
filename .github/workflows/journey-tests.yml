@@ -11,6 +11,7 @@ on:
       - config/scripts/build_android.sh
       - config/scripts/emulator.sh
       - config/scripts/journeys.sh
+      - config/scripts/two_apps.sh
       - config/scripts/update_test.sh
       - .github/workflows/journey-tests.yml
   workflow_dispatch:
@@ -29,7 +30,7 @@ jobs:
   journeys:
     name: Android API ${{ matrix.api }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -80,6 +81,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/seen"
           (while sleep 5; do adb exec-out screencap -p > "$RUNNER_TEMP/seen/$(date +%H%M%S).png" || true; done) &
           DKBT_DEVICE=emulator-5554 bash config/scripts/build_android.sh journeys
+      - name: Both finished apps open together, each with its own engine and bonds
+        run: |   # the step before has built both files
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          APKS=apps/frontend/build/app/outputs/flutter-apk
+          DKBT_DEVICE=emulator-5554 timeout -k 5 1200 bash config/scripts/two_apps.sh "$APKS/app-x86_64-test-saved.apk" "$APKS/app-x86_64-release-saved.apk"
       - name: Source of the first app that can save bonds (database version 3)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

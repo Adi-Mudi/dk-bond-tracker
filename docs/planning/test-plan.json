@@ -3,8 +3,8 @@
  "id": "planning-test-plan",
  "title": "Test Plan — DK Bond Tracker",
  "version": "1.1.0",
- "versionStage": "dev.1",
- "versionNote": "tests-of-the-lock-switch",
+ "versionStage": "dev.2",
+ "versionNote": "portfolio-goals-and-app-faults",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
@@ -315,7 +315,7 @@
    "**Testing stops** when the build on `feat` is red, the check after install fails, the phone or CI is not available, or more than 3 critical faults are open. It starts again when the cause is gone.",
    "**Coming-soon switches** have no \"on\" state in version 1: tests check that they stay off and cannot be turned on. The build flag `DRIVE_BACKUP` is off until the proofs of SEC-P7 pass and is tested \"off\" until then; `DEBUG_TOOLS` must be off in the release build. The owner's switches (`emailAlert`, `disconnectGmail`) are tested on and off. When a switch gets a real \"on\", both states are tested.",
    "**Same result every time:** tests use a fixed clock, fixed random numbers and no network.",
-   "**Store tracks:** not applicable; Google Play is not used in version 1 (the APK is a GitHub Release asset, installed by hand). The staging app (`.staging`) on the reference phone takes the place of the internal and closed tracks.",
+   "**Store tracks:** not applicable; Google Play is not used in version 1 (the APK is a GitHub Release asset, installed by hand). The TEST app (`com.dkbondtracker.app.test`, ADR-0074) on the reference phone takes the place of the internal and closed tracks.",
    "**After a release:** the owner uses the new version for 7 days; the local metrics and the log are read once at the end."
   ]},
   {"heading": "11. Test data and environments", "level": 2},
@@ -333,7 +333,7 @@
   {"columns": ["Environment", "What runs there", "Owner"], "rows": [
    ["Developer computer", "L1, L3, L4 with the engine started locally", "the Developer"],
    ["CI (GitHub Actions, Ubuntu)", "L1 to L4. Today the workflows in `.github/workflows/` run the Python tests, the layer guard, contract lint, database migration and the version and structure checks. The Flutter tests, Schemathesis, the ZAP scan and the emulator definition are **added as workflow files with the first code** (R-01), so every environment can be rebuilt from git", "the Developer"],
-   ["Staging app on the reference phone", "L5, L6. It is the same release-signed APK with made-up data at full volume; only the app id (`.staging`) and the label differ (deployment design, parity). **Not built yet** (HO-DEP-01)", "the Developer"],
+   ["Staging app (the TEST app) on the reference phone", "L5, L6. It is the same code, made like the release, with made-up data at full volume; only the id (`com.dkbondtracker.app.test`), the name, the icon mark, the ribbon, the missing lock and the signing key differ (ADR-0072, ADR-0074). `check_built_app.py --pair` compares it with the real app. A test key of its own and a test track of Google Play are not used: the app is not in the store", "the Developer"],
    ["Emulators", "the oldest supported Android (HO-NFR-01)", "the Developer"]
   ]},
   {"points": [

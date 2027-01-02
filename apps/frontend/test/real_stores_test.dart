@@ -35,14 +35,10 @@ void main() {
   late GoalsStore goals;
 
   setUp(() async {
-    final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-    final port = socket.port;
-    await socket.close();
     folder = Directory.systemTemp.createTempSync('feat033-engine-');
     final line = http.EngineLine();
     final engine = Engine(
       dataDir: folder,
-      port: port,
       client: line,
       newLock: (_) async => line.trust((await giveIdentity(folder)).codeUnits),
       run: (environment) async {
@@ -56,9 +52,7 @@ void main() {
       },
     );
     await engine.start(release: false);
-    api = EngineApi(
-      ApiClient(nonce: () => engine.nonce, port: port, client: line),
-    );
+    api = EngineApi(ApiClient(door: () => engine.door, client: line));
     portfolio = PortfolioStore(api);
     goals = GoalsStore(api);
   });

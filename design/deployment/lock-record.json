@@ -3,9 +3,9 @@
  "kind": "lock_record",
  "title": "Deployment design — lock record",
  "lock_state": "Frozen",
- "version": "1.0.8",
- "versionStage": "dev.3",
- "versionNote": "no-picture-in-the-list-of-open-apps",
+ "version": "1.0.9",
+ "versionStage": "dev.1",
+ "versionNote": "portfolio-goals-and-app-faults",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
  "date": "2026-12-20",
@@ -69,7 +69,7 @@
   {
    "id": "HO-DEP-01",
    "owner": "app implementation",
-   "plan": "add the .staging build variant + DEBUG / STAGING banner and badge",
+   "plan": "closed 2027-01-02: three flavours, each with its own id, name, icon mark and ribbon (ADR-0074)",
    "due": "before the first app release"
   },
   {
@@ -218,7 +218,7 @@
   },
   {
    "path": "design/deployment/deployment-design.json",
-   "sha256": "861be9d3b09ac6a45da4742282896e324933686536c1bde268f27b5c89e24b1c"
+   "sha256": "aacbd618e4a469f3c9dc697b1f416a60b5c9d6c8c62af55ce150038d5fb5fdba"
   }
  ],
  "files_scope": "every file under design/deployment/ except this record itself",
@@ -267,6 +267,20 @@
    "class": "SEC-12 changes: one more protection on Android 9 to 12; screenshots are blocked there",
    "item": "FEAT-157: the picture of the app in the list of open apps is hidden on every Android version; below Android 13 with FLAG_SECURE, only the test app (id ending in .test) stays free.",
    "approval": "PROVISIONAL: for this separate branch only; the Developer's word, 2027-01-02, passed on by the lead: \"we need to hide\"; recorded by Claude"
+  },
+  {
+   "date": "2027-01-02",
+   "id": "ADR-0074",
+   "class": "names corrected and one open item closed; no requirement removed",
+   "item": "three builds of one code: the staging app is the TEST app (.test, \"TEST Bond Alert\"), not .staging / \"DKBT Staging\"; HO-DEP-01 closed (issue 697)",
+   "approval": "PROVISIONAL: recorded by Claude under the Developer's delegation; the final signature comes at the end"
+  },
+  {
+   "date": "2027-01-02",
+   "id": "MERGE-APP-FAULTS",
+   "class": "two branches are joined; no rule is added or taken away by the join",
+   "item": "FEAT-033, issue 622: the branch of Portfolio and Goals takes the finished branch of App faults (569c9f0d6) in. Each locked file holds the changes of both; the sums are taken again on the joined files",
+   "approval": "NOT APPROVED and not signed: recorded by Claude (builder 13). The entries above keep their own approvals; the Developer signs at the end"
   }
  ]
 }

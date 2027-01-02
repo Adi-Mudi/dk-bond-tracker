@@ -3,9 +3,9 @@
  "kind": "lock_record",
  "title": "Observability design — lock record",
  "lock_state": "Frozen",
- "version": "1.0.11",
+ "version": "1.0.12",
  "versionStage": "dev.1",
- "versionNote": "the-switch-of-the-app-lock",
+ "versionNote": "portfolio-goals-and-app-faults",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
  "date": "2026-12-20",
@@ -182,8 +182,8 @@
   {
    "id": "HO-OBS-07",
    "owner": "deployment design owner (CR)",
-   "plan": "debuggable .staging variant — only if OD-OBS-1 (a)",
-   "due": "with HO-DEP-01"
+   "plan": "readable logs of the TEST app (com.dkbondtracker.app.test) — only if OD-OBS-1 (a) and a change of ADR-0074",
+   "due": "with OD-OBS-1"
   },
   {
    "id": "OD-OBS-1",
@@ -197,7 +197,7 @@
    "id": "OR-01",
    "risk": "SLO data unreadable until OD-OBS-1 is decided",
    "owner": "Developer",
-   "mitigation": "decide OD-OBS-1 at sign-off; default (a)",
+   "mitigation": "decide OD-OBS-1 at sign-off; no default, because the TEST app is made like a release (ADR-0074)",
    "review": "final sign-off"
   },
   {
@@ -279,7 +279,7 @@
   },
   {
    "path": "observability/observability-design.json",
-   "sha256": "87744d903c32112be3433ddec2d452b798aaee3bbfed19f46c04d5a9fba07258"
+   "sha256": "1edf99443a5d4d63ff19c02bcb8769ae6c494f2afeac92da363a14cdb0aa473d"
   },
   {
    "path": "observability/runbooks/README.md",
@@ -287,7 +287,7 @@
   },
   {
    "path": "observability/runbooks/auth-anomaly.json",
-   "sha256": "b1b57b58170342426269178298cda6bedcdc1de9b0df670c027926743f75db7b"
+   "sha256": "2ffd60c165b57c9e91f69ac19fb882d20b8ee5c8830ba589c7f12c8de5f1b21c"
   },
   {
    "path": "observability/runbooks/db-open-failed.json",
@@ -295,7 +295,7 @@
   },
   {
    "path": "observability/runbooks/engine-start-failed.json",
-   "sha256": "b668f2ef2e914815b7f4e26879cd1a801fe3d24b416cd3bec4f8b82220584397"
+   "sha256": "46b88e3c73c2c20489ef3f468d3150618230b5da834181554ce67b1a704d9d48"
   },
   {
    "path": "observability/runbooks/errors-spiking.json",
@@ -335,7 +335,7 @@
   },
   {
    "path": "observability/slo/engine.yaml",
-   "sha256": "8bc32c378f7cd0dd89b6555aac1fddfd1a35c36e1be69209fff4fecb932a8bd5"
+   "sha256": "a09bf6d41e7b4ba5142a6b31823fd65efe303f3f9dcb097bf173bc0c4678b8ba"
   },
   {
    "path": "observability/slo/sources.yaml",
@@ -343,7 +343,7 @@
   },
   {
    "path": "observability/telemetry-plan.json",
-   "sha256": "b265d51603d8b0dba299b7468607d9002ae3eae83bc5146cbe06a6aceee70b22"
+   "sha256": "29c9c0f9b23630e0f33e56e414e4c3964f3c2e8f0d0da7ebc7b65685f03783b1"
   },
   {
    "path": "docs/operations/incidents/incident-note.json",
@@ -408,6 +408,27 @@
    "class": "FEAT-157: two fields, two columns and one log event are added; nothing is removed",
    "item": "The switch of the app lock (FEAT-157): a pause of 1 minute to 24 hours in two columns of app_settings, lockPauseMinutes and lockPausedUntil in the contract, the line settings_changed in the log; App lock timeout (FEAT-158) is dropped for good.",
    "approval": "PROVISIONAL: for this separate branch only; the Developer's order, 2027-01-02, passed on by the lead: \"Yes, add this feature\", \"design locked\"; recorded by Claude"
+  },
+  {
+   "date": "2027-01-02",
+   "id": "CR-API-37",
+   "class": "words only: the address always had the port as a variable",
+   "item": "CR-API-37 (FEAT-118 XC-9): the engine opens a free port at each start, told only to its own app; words only, no operation and no field changed (ADR-0073)",
+   "approval": "PROVISIONAL: the Developer, 2027-01-02 06:51, 'Yes, proceed. Fix this one.' to the question that named the contract and the locked design records (issue 688). Recorded by Claude under delegation; the final signature comes at the end of all main tabs."
+  },
+  {
+   "date": "2027-01-02",
+   "id": "ISSUE-697",
+   "class": "PATCH: words only; no rule and no element changed",
+   "item": "the staging app and the apps without a lock are named by their ids: the TEST app com.dkbondtracker.app.test, made like a release and not debuggable, and the DEV app com.dkbondtracker.app.dev, only for tests (ADR-0072, ADR-0074, issues 691 and 697); no rule changed",
+   "approval": "PROVISIONAL: words only, recorded by Claude (tech lead) under the delegation of the Developer; not signed by the Developer yet"
+  },
+  {
+   "date": "2027-01-02",
+   "id": "MERGE-APP-FAULTS",
+   "class": "two branches are joined; no rule is added or taken away by the join",
+   "item": "FEAT-033, issue 622: the branch of Portfolio and Goals takes the finished branch of App faults (569c9f0d6) in. Each locked file holds the changes of both; the sums are taken again on the joined files",
+   "approval": "NOT APPROVED and not signed: recorded by Claude (builder 13). The entries above keep their own approvals; the Developer signs at the end"
   }
  ]
 }

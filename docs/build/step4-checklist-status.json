@@ -1,16 +1,17 @@
 {
  "id": "implementation-step4-checklist-status",
- "version": "0.2.1",
- "versionNote": "owner-without-a-false-signature",
+ "version": "0.2.2",
+ "versionStage": "dev.1",
+ "versionNote": "old-rows-of-step-4-read-again",
  "title": "Implementation step4 checklist status",
  "status": "in use",
  "owner": "Claude (tech lead)",
  "date": "2026-12-21",
  "checklist": "tools/workshop-kit/checklists/06_implementation/03_foundation.json",
  "counts": {
-  "pass": 174,
+  "pass": 221,
   "n/a": 121,
-  "partial": 151,
+  "partial": 104,
   "pending": 2
  },
  "rule": "pass = answered at the evidence; partial = owned, the note names what closes it and when (step numbers of tools/workshop-kit/sequence/implementation-flow-checklist.json, M2 = the test on the Developer's phone); pending = waits for the reviewers, the merge or the signature; n/a = does not apply, with the reason",
@@ -167,11 +168,12 @@
    "level": "Level 3 — Scaffold",
    "id": "3.7",
    "title": "PRE-COMMIT HOOKS INSTALLED BY SETUP",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".pre-commit-config.yaml"
+    "tools/git-hooks/pre-commit",
+    "config/scripts/setup.sh"
    ],
-   "note": "the file has no format and lint hooks yet, and setup does not install it, because the Developer has own hooks for all projects; step 6"
+   "note": "setup switches the hooks on; they run format, lint and the secret scan on what is added"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -182,7 +184,7 @@
    "evidence": [
     ".gitattributes"
    ],
-   "note": "line endings are fixed; no file is over 5 MB; generated files are not marked yet; step 6"
+   "note": "line endings are fixed; no file is over 5 MB; generated files are still not marked; step 19"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -215,7 +217,7 @@
    "evidence": [
     ".github/dependabot.yml"
    ],
-   "note": "the file exists, but its folders are the old ones; step 6"
+   "note": "Python, Flutter, Gradle and the actions are covered, with 7 days of waiting and groups; the npm tools of config/settings/api-tools are not; step 19"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -233,11 +235,13 @@
    "level": "Level 3 — Scaffold",
    "id": "3.13",
    "title": "PACKAGE MANAGER CONFIG COMMITTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/android/gradle.properties"
+    "docs/build/step6-checklist-status.json",
+    "config/scripts/build_android.sh",
+    "config/scripts/setup.sh"
    ],
-   "note": "Gradle settings are committed; Python and Flutter packages are held by lock files with checksums, their settings files are missing; issue 503"
+   "note": "answered by point 2.6 of step 6"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -248,19 +252,19 @@
    "evidence": [
     "README.md"
    ],
-   "note": "the steps were run by the build agent and an auditor; a second person at the test on the phone, M2"
+   "note": "the build agent and an auditor ran the steps; no second person is recorded; step 19"
   },
   {
    "subtab": "Repository & Scaffold",
    "level": "Level 3 — Scaffold",
    "id": "4.2",
    "title": "LICENCE AND SECURITY.MD PRESENT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "LICENSE",
     "SECURITY.md"
    ],
-   "note": "both exist; SECURITY.md has no answer time in days; the Developer decides it in step 6"
+   "note": "SECURITY.md names the private report and a first answer within 7 days"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -278,11 +282,11 @@
    "level": "Level 3 — Scaffold",
    "id": "4.4",
    "title": "PULL REQUEST TEMPLATE COMMITTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     ".github/pull_request_template.md"
    ],
-   "note": "no fields for risk class and AI help yet; step 6"
+   "note": "summary, risk class, AI use, issue and the list of tests are there"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -360,7 +364,7 @@
    "evidence": [
     "LICENSE"
    ],
-   "note": "no REUSE check; decided in step 6 with the licence scan"
+   "note": "every library has its licence checked; there is no REUSE check of our own files and no decision against one; step 19"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -371,7 +375,7 @@
    "evidence": [
     "docs/onboarding/README.md"
    ],
-   "note": "tried in a clean clone on the same computer, not on a new machine; before the first release, step 19"
+   "note": "tried in a clean clone on the same computer, not on a new machine; step 19"
   },
   {
    "subtab": "Repository & Scaffold",
@@ -539,7 +543,7 @@
    "evidence": [
     "apps/frontend/lib/core/theme/app_theme.dart"
    ],
-   "note": "colours and text styles come from the theme and are checked; the start, fault and lock pages set some gaps and sizes themselves, as the locked screens do; a rule for gaps and sizes comes with the first page, step 7"
+   "note": "colours, text sizes and fonts come from the theme and are checked; gaps and sizes of boxes still stand in the pages; step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -550,7 +554,7 @@
    "evidence": [
     "config/scripts/gen_theme.py"
    ],
-   "note": "written from design/frontend/tokens.json by one command; the file has an own simple form, not the DTCG form; changed only if a second tool needs it, looked at in step 7"
+   "note": "adapted: written from design/frontend/tokens.json by one command; the file has our own simple form, not the DTCG form, and no second tool needs it"
   },
   {
    "subtab": "Front-end Foundation",
@@ -606,7 +610,7 @@
    "evidence": [
     "config/scripts/check_flutter_imports.sh"
    ],
-   "note": "refuses raw colours, text sizes and fonts; raw spacing is not refused yet; with the first page, step 7"
+   "note": "refuses raw colours, text sizes and fonts; raw spacing is not refused; step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -628,7 +632,7 @@
    "evidence": [
     "config/scripts/build_android.sh"
    ],
-   "note": "Flutter leaves out unused icons by itself; the build does not check it yet; step 6"
+   "note": "Flutter leaves out unused icons by itself; the build does not check it; step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -639,7 +643,7 @@
    "evidence": [
     "apps/frontend/lib/core/router/app_router.dart"
    ],
-   "note": "the 8 main pages have their address; the pages below them come with their features, step 7"
+   "note": "the 8 main pages have their address; Dashboard, Search, Alerts and About get their content with their features, step 7"
   },
   {
    "subtab": "Front-end Foundation",
@@ -683,7 +687,7 @@
    "evidence": [
     "apps/frontend/lib/core/router/app_router.dart"
    ],
-   "note": "Back is tested; the edge-to-edge look and the predictive back movement are checked on the phone, M2"
+   "note": "Back is tested; no proof yet of the edge-to-edge look and of the predictive back movement; step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -694,7 +698,7 @@
    "evidence": [
     "apps/frontend/lib/core/router/app_router.dart"
    ],
-   "note": "the app starts at Dashboard after Android ended it; decided with the first form, step 7"
+   "note": "the app starts at Dashboard after Android ended it, and a half-filled form is gone; not decided; step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -747,9 +751,9 @@
    "title": "STABLE TEST KEYS",
    "status": "partial",
    "evidence": [
-    "apps/frontend/lib/core/widgets/app_frame.dart"
+    "apps/frontend/integration_test/journeys_test.dart"
    ],
-   "note": "the parts have spoken names; fixed test keys come with the first end-to-end test, step 7"
+   "note": "adapted: the journeys find the parts by their words, as the owner does; there are no fixed test keys"
   },
   {
    "subtab": "Front-end Foundation",
@@ -792,9 +796,10 @@
    "title": "ERROR FORMAT MAPPED ONCE",
    "status": "partial",
    "evidence": [
-    "apps/frontend/lib/core/network/api_client.dart"
+    "apps/frontend/lib/core/network/api_client.dart",
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
    ],
-   "note": "one error type is there; the words per error code come with the first page, step 7"
+   "note": "adapted: one error type for all calls; each repository turns its codes into its own results, and the page has the words"
   },
   {
    "subtab": "Front-end Foundation",
@@ -849,7 +854,7 @@
    "evidence": [
     "apps/frontend/lib/core/widgets/app_lock.dart"
    ],
-   "note": "the lock is asked again after leaving; fresh data on return comes with the first page, step 7"
+   "note": "the lock is asked again after leaving, unless the owner paused it or turned it off; fresh data after 5 minutes away is not proved; step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -860,7 +865,7 @@
    "evidence": [
     "observability/lock-record.json"
    ],
-   "note": "the app has the number and logs it; showing it needs a front-end change request (HO-OBS-04 b), before step 19"
+   "note": "the app has the number and logs it; showing it needs a front-end change request (HO-OBS-04 b), step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -869,20 +874,22 @@
    "title": "FORM AND STATE BASICS",
    "status": "partial",
    "evidence": [
-    "docs/adr/0010-state-management.json"
+    "docs/adr/0010-state-management.json",
+    "apps/frontend/lib/core/utils/state.dart"
    ],
-   "note": "state management is chosen and used; the shared loading, empty and error parts come with the first page, step 7"
+   "note": "state management and the text field are shared; loading, empty and error are built by each page; step 19"
   },
   {
    "subtab": "Front-end Foundation",
    "level": "Level 4 — Data and state base",
    "id": "6.2",
    "title": "UI AND DATA LAYERS SEPARATED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "config/scripts/check_flutter_imports.sh"
+    "config/scripts/check_flutter_imports.sh",
+    "apps/frontend/lib/features/goals/data/repositories/goals_store.dart"
    ],
-   "note": "the check refuses a page that calls the engine directly, proved with planted files; the layers themselves come with the first feature, step 7"
+   "note": "the features have the folders data, domain and presentation; the check refuses a page that calls the engine"
   },
   {
    "subtab": "Front-end Foundation",
@@ -893,7 +900,7 @@
    "evidence": [
     "contracts/openapi.yaml"
    ],
-   "note": "with the first form, step 7"
+   "note": "the engine checks each request against the contract; that the rules of each box in the app equal the contract is not proved; step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -915,7 +922,7 @@
    "evidence": [
     "docs/planning/component-inventory.json"
    ],
-   "note": "the list exists; a page that shows every shared part comes with the shared parts, step 7"
+   "note": "the list exists and the approved pictures show the pages; there is no page with every shared part; step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -936,9 +943,10 @@
    "title": "LOCALE FORMATTING FOR DATES AND NUMBERS",
    "status": "partial",
    "evidence": [
+    "apps/frontend/lib/core/utils/formats.dart",
     "docs/adr/0014-localisation.json"
    ],
-   "note": "intl is chosen; the shared formats for rupees and dates come with the first page, step 7"
+   "note": "adapted: shared formats for rupees, percent and dates through intl, always in the Indian form and not in the language of the phone"
   },
   {
    "subtab": "Front-end Foundation",
@@ -963,7 +971,7 @@
    "evidence": [
     "apps/frontend/analysis_options.yaml"
    ],
-   "note": "the code rules for open streams are on; the leak test comes with the first page that has a controller, step 7"
+   "note": "the code rules for open streams are on; there is no leak test; step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -972,9 +980,10 @@
    "title": "THREE BUILD FLAVOURS",
    "status": "partial",
    "evidence": [
+    "apps/frontend/android/app/build.gradle.kts",
     "design/deployment/deployment-design.json"
    ],
-   "note": "debug and release exist; the separate staging app comes with the signing in step 6, HO-DEP-01"
+   "note": "the TEST app has its own id and name; a separate staging app is open, HO-DEP-01, step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -992,22 +1001,24 @@
    "level": "Level 5 — App configuration",
    "id": "7.3",
    "title": "RELEASE SIGNING CONFIGURED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "config/scripts/build_android.sh"
+    ".github/workflows/app-release.yml",
+    "docs/adr/0032-app-signing.json"
    ],
-   "note": "the release is signed with a test key for now; signing comes in step 6. No Google Play in version 1"
+   "note": "adapted: no Google Play; the job sign stamps the app with the key from the protected environment, after the yes of the Developer"
   },
   {
    "subtab": "Front-end Foundation",
    "level": "Level 5 — App configuration",
    "id": "7.4",
    "title": "VERSION FROM THE PIPELINE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    ".github/workflows/app-release.yml",
+    "config/scripts/build_android.sh"
    ],
-   "note": "the version tag is made by the pipeline; the app does not take its number from it yet; step 6"
+   "note": "the release build takes name and number from the tag of the release"
   },
   {
    "subtab": "Front-end Foundation",
@@ -1076,7 +1087,7 @@
    "evidence": [
     "config/scripts/build_android.sh"
    ],
-   "note": "not obfuscated; decided in step 6 with the kept symbol files, HO-DEP-04"
+   "note": "not obfuscated; needs a full test on the phone, HO-DEP-04, step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -1096,20 +1107,21 @@
    "title": "APP SIZE MEASURED",
    "status": "partial",
    "evidence": [
-    "docs/stack/engine-spike.json"
+    "docs/reviews/portfolio-goals/verification-report.json",
+    "docs/planning/non-functional-requirements.json"
    ],
-   "note": "about 47 MB for the phone, measured in the first trial; measured again in step 6"
+   "note": "47.6 MB for the phone on commit f95546624, goal at most 60 MB; written beside its goal with the next release, step 19"
   },
   {
    "subtab": "Front-end Foundation",
    "level": "Level 5 — App configuration",
    "id": "7.13",
    "title": "SENSITIVE SCREENS PROTECTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/lib/core/widgets/app_lock.dart"
+    "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt"
    ],
-   "note": "the app is blank in the recent-apps view on Android 13 and newer; older Android is looked at in M2"
+   "note": "no picture in the list of open apps; Android 12 and older forbid every picture there. Android 13 and newer still allow a screenshot by the owner"
   },
   {
    "subtab": "Front-end Foundation",
@@ -1118,9 +1130,9 @@
    "title": "INTEGRITY AND PINNING DECISIONS RECORDED",
    "status": "partial",
    "evidence": [
-    "docs/adr/README.md"
+    "docs/adr/0068-https-inside-the-phone.json"
    ],
-   "note": "not decided in a record yet; step 6. No server and no Google Play, so both are expected to be off"
+   "note": "the app trusts only the certificate of its own engine (ADR-0068); Play Integrity has no record, it is expected to be off without Google Play; step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -1151,9 +1163,9 @@
    "title": "FRAME RENDERING MEASURED",
    "status": "partial",
    "evidence": [
-    "docs/build/build-plan.json#M2"
+    "docs/planning/phone-speed.json"
    ],
-   "note": "measured on the phone, M2"
+   "note": "measured on the phone on 2026-12-31: 5.8 to 7.8 % of the frames came late, goal 1 %; missed; step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -1162,9 +1174,9 @@
    "title": "IMPELLER ON ANDROID",
    "status": "partial",
    "evidence": [
-    "docs/build/build-plan.json#M2"
+    "docs/planning/phone-speed.json"
    ],
-   "note": "Flutter's standard on Android; the smoothness is measured on the phone, M2"
+   "note": "the slowest 1 % of the frames took 21.6 to 30.3 ms on the phone; which renderer drew them is not written down; step 19"
   },
   {
    "subtab": "Front-end Foundation",
@@ -1293,11 +1305,12 @@
    "level": "Level 5 — App configuration",
    "id": "8.4",
    "title": "TOUCH TARGETS ≥ 48 DP",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/test/core/widgets/app_frame_test.dart"
+    "apps/frontend/test/core/widgets/app_frame_test.dart",
+    "apps/frontend/test/features/goals/feat060_goal_names_test.dart"
    ],
-   "note": "tested on the frame, start, fault and lock pages; each new page brings its own test, step 7"
+   "note": "tested on the frame and by the tests of the pages"
   },
   {
    "subtab": "Front-end Foundation",
@@ -1315,11 +1328,11 @@
    "level": "Level 5 — App configuration",
    "id": "8.6",
    "title": "PLURALS AND GENDER IN ICU FORM",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     "apps/frontend/lib/l10n/app_en.arb"
    ],
-   "note": "no word with a number yet; with the first one, step 7"
+   "note": "the words with a number use the plural form of ICU"
   },
   {
    "subtab": "Front-end Foundation",
@@ -1562,7 +1575,7 @@
    "evidence": [
     "apps/backend/src/shared/http/__init__.py"
    ],
-   "note": "the order is in one file; the test of the order comes with request checking, step 7"
+   "note": "the order is in one file, the check of the request is in it; there is no own test of the whole order; step 19"
   },
   {
    "subtab": "Back-end Foundation",
@@ -1596,18 +1609,19 @@
    "evidence": [
     "apps/backend/src/shared/config/__init__.py"
    ],
-   "note": "a missing value stops the start; an unknown or misspelled name does not; issue 503"
+   "note": "a missing or wrong value stops the start and is named; an unknown or misspelled name does not; step 19"
   },
   {
    "subtab": "Back-end Foundation",
    "level": "Level 3 — Skeleton",
    "id": "3.3",
    "title": "LAYER FOLDERS PER FEATURE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "config/scripts/gen_layer_rules.py"
+    "config/scripts/gen_layer_rules.py",
+    "docs/build/features/FEAT-009/be-build.json"
    ],
-   "note": "the layers and their rules are fixed; the first feature brings the folders, step 7"
+   "note": "the features have these folders; the layer check runs on GitHub"
   },
   {
    "subtab": "Back-end Foundation",
@@ -1628,9 +1642,9 @@
    "title": "GRACEFUL SHUTDOWN",
    "status": "partial",
    "evidence": [
-    "apps/backend/src/app.py"
+    "apps/backend/src/shared/web_server.py"
    ],
-   "note": "Android ends the app without a signal, and the database survives it; an orderly stop comes with the first job, step 7"
+   "note": "Android ends the app without a signal, and the database survives it; calls in work are not waited for; step 19"
   },
   {
    "subtab": "Back-end Foundation",
@@ -1663,7 +1677,7 @@
    "evidence": [
     "contracts/shared-conventions.json"
    ],
-   "note": "the shared output rules come with the first feature, step 7"
+   "note": "adapted: money is whole paise, a whole number below the largest safe one of the app, so it is not sent as text"
   },
   {
    "subtab": "Back-end Foundation",
@@ -1683,9 +1697,10 @@
    "title": "CLOCK ABSTRACTION",
    "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_engine_start.py"
+    "apps/backend/src/features/sync/storing.py",
+    "apps/backend/src/features/goals/service.py"
    ],
-   "note": "the shared clock comes with the first rule that uses a date, step 7"
+   "note": "adapted: no one shared clock; each service has its own small function for now or today, and the tests replace it"
   },
   {
    "subtab": "Back-end Foundation",
@@ -1760,9 +1775,10 @@
    "title": "CONTRACT SERVED OR VALIDATED",
    "status": "partial",
    "evidence": [
-    "docs/adr/0008-contract-validation.json"
+    "apps/backend/src/shared/http/contract.py",
+    "tests/contract/test_feat009_contract.py"
    ],
-   "note": "answers are checked against the contract in the tests; requests are checked at the edge from the first feature on, step 7"
+   "note": "adapted: each request is checked at the edge; answers are checked against the contract in the tests only (ADR-0008)"
   },
   {
    "subtab": "Back-end Foundation",
@@ -1813,11 +1829,12 @@
    "level": "Level 3 — Skeleton",
    "id": "4.6",
    "title": "IDEMPOTENCY HOOK FOR UNSAFE WRITES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "design/backend/api/api-detail.json"
+    "apps/backend/src/shared/http/writes.py",
+    "apps/backend/src/shared/db/answers.py"
    ],
-   "note": "with the first save, step 7"
+   "note": "one shared door keeps the first answer of a key; a second try gets it again"
   },
   {
    "subtab": "Back-end Foundation",
@@ -1826,31 +1843,34 @@
    "title": "SHARED PAGINATION HELPER",
    "status": "partial",
    "evidence": [
-    "design/backend/api/api-detail.json"
+    "apps/backend/src/features/watchlist/ledger.py",
+    "apps/backend/src/features/portfolio/ledger.py"
    ],
-   "note": "with the first list, step 7"
+   "note": "the lists have pages with a cursor and a limit; the reading of the cursor stands in each list, not in one helper; step 19"
   },
   {
    "subtab": "Back-end Foundation",
    "level": "Level 3 — Skeleton",
    "id": "4.8",
    "title": "UNKNOWN FIELDS REJECTED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/adr/0008-contract-validation.json"
+    "apps/backend/src/shared/http/contract.py",
+    "apps/backend/tests/test_feat009_lookup.py"
    ],
-   "note": "with the first save, step 7"
+   "note": "an unknown field or query name is refused; tested"
   },
   {
    "subtab": "Back-end Foundation",
    "level": "Level 3 — Skeleton",
    "id": "4.9",
    "title": "RESPONSE DTOS ONLY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "config/scripts/gen_layer_rules.py"
+    "config/scripts/gen_layer_rules.py",
+    "docs/build/features/FEAT-009/be-build.json"
    ],
-   "note": "with the first feature, step 7"
+   "note": "each answer is made in schemas.py; the layer check refuses a store there"
   },
   {
    "subtab": "Back-end Foundation",
@@ -1861,7 +1881,7 @@
    "evidence": [
     "apps/backend/tests/test_engine_start.py"
    ],
-   "note": "codes and titles stand in one file of the engine, because the contract is not on the phone; a test compares them with the contract's catalog; the check joins GitHub in step 6"
+   "note": "adapted: codes and titles stand in one file of the engine, because the contract is not on the phone; a test on GitHub compares them with the catalog of the contract"
   },
   {
    "subtab": "Back-end Foundation",
@@ -1901,11 +1921,11 @@
    "level": "Level 3 — Skeleton",
    "id": "4.14",
    "title": "WRONG MEDIA TYPE RETURNS 415",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/shared/http/errors.py"
+    "apps/backend/tests/test_engine_start.py"
    ],
-   "note": "415 is there; the check of Accept comes with the first feature, step 7"
+   "note": "415 and 406 are tested"
   },
   {
    "subtab": "Back-end Foundation",
@@ -1914,9 +1934,10 @@
    "title": "CONDITIONAL REQUEST HELPER",
    "status": "partial",
    "evidence": [
-    "design/backend/api/api-detail.json"
+    "apps/backend/src/shared/http/writes.py",
+    "apps/backend/src/features/watchlist/service.py"
    ],
-   "note": "with the first change of an item, step 7"
+   "note": "the mark is read at one place; each feature makes its own, and it is optional for a goal and a setting: question 18 of docs/reviews/portfolio-goals/approval-report.json"
   },
   {
    "subtab": "Back-end Foundation",
@@ -1927,7 +1948,7 @@
    "evidence": [
     "design/backend/api/api-detail.json"
    ],
-   "note": "with the first text field, step 7"
+   "note": "each feature trims its text; there is no shared NFC form; step 19"
   },
   {
    "subtab": "Back-end Foundation",
@@ -2003,9 +2024,9 @@
    "title": "RATE-LIMIT HOOK IN PLACE",
    "status": "partial",
    "evidence": [
-    "design/backend/api/api-detail.json"
+    "docs/reviews/portfolio-goals/approval-report.json"
    ],
-   "note": "the error is ready (429 with Retry-After); the limit itself comes with the first call to an outside source, step 7"
+   "note": "the error is ready (429 with Retry-After); the read limit of SEC-18 is not built, question 17 there waits for the Developer"
   },
   {
    "subtab": "Back-end Foundation",
@@ -2047,20 +2068,22 @@
    "title": "SERVER-SIDE TIMEOUTS",
    "status": "partial",
    "evidence": [
-    "db/on-device/connection_pragmas.sql"
+    "apps/backend/src/shared/db/__init__.py",
+    "apps/backend/tests/test_feat009_caller.py"
    ],
-   "note": "the wait for the database is limited; the time limit per call comes with the first feature, step 7"
+   "note": "the wait for the database is limited, and a website after its limit; one call and one statement have no limit of their own; issue 504"
   },
   {
    "subtab": "Back-end Foundation",
    "level": "Level 4 — Security and operations base",
    "id": "5.10",
    "title": "OUTBOUND ALLOW-LIST",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/adr/0009-back-end-http-client.json"
+    "apps/backend/src/features/sync/gateways/client.py",
+    "apps/backend/tests/test_feat009_caller.py"
    ],
-   "note": "with the first outside source, step 7"
+   "note": "only the approved hosts, and only over https; tested"
   },
   {
    "subtab": "Back-end Foundation",
@@ -2126,7 +2149,7 @@
    "evidence": [
     "design/security/threat-model.json"
    ],
-   "note": "the byte channel to the safe storage and the copy to a new phone are added in step 6"
+   "note": "the byte channel to the safe storage and the copy to a new phone are not in it yet; step 19"
   },
   {
    "subtab": "Back-end Foundation",
@@ -2137,7 +2160,7 @@
    "evidence": [
     "apps/backend/src/shared/health/__init__.py"
    ],
-   "note": "getHealth is the readiness check; the marker run/stopped tells that the engine ended, but the app reads it only at a start; a check while the app is open comes with the first page, step 7"
+   "note": "getHealth is the readiness check; the app asks it at a start only, not while it is open; step 19"
   },
   {
    "subtab": "Back-end Foundation",
@@ -2166,22 +2189,23 @@
    "level": "Level 4 — Security and operations base",
    "id": "6.4",
    "title": "SHARED OUTBOUND HTTP CLIENT",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/adr/0009-back-end-http-client.json"
+    "apps/backend/src/features/sync/gateways/client.py",
+    "apps/backend/tests/test_feat009_caller.py"
    ],
-   "note": "with the first outside source, step 7"
+   "note": "one caller for the websites with time limits, at most three tries with a pause, and a website that blocks us is left alone"
   },
   {
    "subtab": "Back-end Foundation",
    "level": "Level 4 — Security and operations base",
    "id": "6.5",
    "title": "TRANSACTION HELPER",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "design/backend/layers/layers-detail.json"
+    "apps/backend/src/shared/db/__init__.py"
    ],
-   "note": "with the first save, step 7"
+   "note": "Database.write opens and commits for a service; together joins several features in one transaction"
   },
   {
    "subtab": "Back-end Foundation",
@@ -2223,20 +2247,21 @@
    "title": "IN-MEMORY FAKES FOR PORTS",
    "status": "partial",
    "evidence": [
-    "apps/backend/tests/test_secret_store.py"
+    "docs/build/features/FEAT-009/contract-build.json"
    ],
-   "note": "there for the safe storage; the others come with their features, step 7"
+   "note": "adapted: the websites and the safe storage are replaced in the tests; the database is a real file, so the SQL is tested too"
   },
   {
    "subtab": "Back-end Foundation",
    "level": "Level 4 — Security and operations base",
    "id": "6.10",
    "title": "JOB RUNNER SKELETON WHEN ASYNC IS DESIGNED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "design/backend/async-jobs/async-outline.json"
+    "apps/backend/src/shared/jobs.py",
+    "apps/backend/src/shared/db/failed_jobs.py"
    ],
-   "note": "with the first job, step 7"
+   "note": "Sync and the reading of the trading days run by the one rule for jobs; a job that failed is kept"
   },
   {
    "subtab": "Back-end Foundation",
@@ -2612,7 +2637,7 @@
    "evidence": [
     "db/on-device/connection_pragmas.sql"
    ],
-   "note": "the wait for the database is limited; the time of one statement is not; issue 503"
+   "note": "the wait for the database is limited; the time of one statement is not; step 19"
   },
   {
    "subtab": "Database Foundation",
@@ -2733,7 +2758,7 @@
    "evidence": [
     ".github/workflows/db-migrate.yml"
    ],
-   "note": "the preview is made at every database change; attaching it to the release and the review come in step 6"
+   "note": "the preview is made at every database change; it is not attached to the release; step 19"
   },
   {
    "subtab": "Database Foundation",
@@ -2795,11 +2820,13 @@
    "level": "Level 3 — Baseline",
    "id": "4.4",
    "title": "TEST DATA FACTORIES",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/README.md"
+    "apps/backend/tests/portfolio_help.py",
+    "apps/backend/tests/goals_help.py",
+    "apps/backend/tests/watchlist_help.py"
    ],
-   "note": "shared makers of test rows come with the first feature, step 7"
+   "note": "the tests make their own rows through these helpers"
   },
   {
    "subtab": "Database Foundation",
@@ -2854,7 +2881,7 @@
    "evidence": [
     "db/on-device/connection_pragmas.sql"
    ],
-   "note": "the wait for the file is limited to 5 seconds; the limit per query comes with the first feature, step 7"
+   "note": "the wait for the file is limited; there is no limit per query; step 19"
   },
   {
    "subtab": "Database Foundation",
@@ -2909,7 +2936,7 @@
    "evidence": [
     "observability/telemetry-plan.json"
    ],
-   "note": "with the first query of a feature, step 7"
+   "note": "slow_query stands in the plan, and the engine does not write it yet; step 19"
   },
   {
    "subtab": "Database Foundation",
@@ -2920,7 +2947,7 @@
    "evidence": [
     "design/db/operations/backup-and-restore.json"
    ],
-   "note": "with the backup feature, step 7, after its encryption is proved (C6)"
+   "note": "with the backup feature FEAT-163, step 7, after its encryption is proved (C6)"
   },
   {
    "subtab": "Database Foundation",
@@ -3039,9 +3066,9 @@
    "title": "NO STATEMENT TIMEOUT",
    "status": "partial",
    "evidence": [
-    "db/on-device/connection_pragmas.sql"
+    "apps/backend/src/shared/db/__init__.py"
    ],
-   "note": "the wait is limited; the limit per query comes with the first feature, step 7"
+   "note": "the wait is limited; there is no limit per query; step 19"
   },
   {
    "subtab": "Database Foundation",
@@ -3138,9 +3165,9 @@
    "title": "DELIVERY PATH ORDER FIXED",
    "status": "partial",
    "evidence": [
-    "design/deployment/deployment-design.json"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "written; the release build on GitHub is made in step 6"
+   "note": "pull request, merge, release build, stamp, publish, in this order; the step to a staging app is missing, HO-DEP-01, step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3151,7 +3178,7 @@
    "evidence": [
     ".github/workflows/ci.yml"
    ],
-   "note": "each file says when it runs; the list in one place comes in step 6"
+   "note": "each file says when it runs; there is no list in one place; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3169,11 +3196,15 @@
    "level": "Level 2 — Plan & order",
    "id": "2.5",
    "title": "FIVE WORKFLOWS CREATED BY STAGE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/structure-check.yml"
+    ".github/workflows/structure-check.yml",
+    ".github/workflows/code-checks.yml",
+    ".github/workflows/security.yml",
+    ".github/workflows/weekly.yml",
+    ".github/workflows/release.yml"
    ],
-   "note": "record checks and code checks exist; security and weekly checks come in step 6"
+   "note": "records, code, security, weekly and release all exist and run"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3191,22 +3222,23 @@
    "level": "Level 2 — Plan & order",
    "id": "2.7",
    "title": "SECURITY CHECK WORKFLOW",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/db-migrate.yml"
+    ".github/workflows/security.yml",
+    ".github/workflows/codeql.yml"
    ],
-   "note": "only a small secret search so far; step 6"
+   "note": "answered by step 6: secrets, weak packages and unsafe code on every pull request"
   },
   {
    "subtab": "Pipeline & Environments",
    "level": "Level 2 — Plan & order",
    "id": "2.8",
    "title": "WEEKLY CHECK WORKFLOW",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/build-plan.json#C5"
+    ".github/workflows/weekly.yml"
    ],
-   "note": "step 6"
+   "note": "dangers every day, everything each Monday; findings open an issue"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3226,9 +3258,9 @@
    "title": "STAGE ORDER FIXED",
    "status": "partial",
    "evidence": [
-    ".github/workflows/ci.yml"
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "step 6"
+   "note": "adapted: the jobs run beside each other to save time; the merge waits for all of them"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3239,18 +3271,20 @@
    "evidence": [
     ".github/workflows/ci.yml"
    ],
-   "note": "under 10 minutes; some jobs have no time limit of their own; issue 503"
+   "note": "older runs of a pull request are stopped; the jobs of ci.yml have no time limit of their own, and that the whole takes at most 10 minutes is not proved today; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
    "level": "Level 3 — Continuous integration",
    "id": "3.4",
    "title": "SECURITY SCANS IN CI",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/adr/0020-security-scans.json"
+    ".github/workflows/security.yml",
+    ".github/workflows/codeql.yml",
+    "docs/build/step6-checklist-status.json"
    ],
-   "note": "tools are chosen; step 6"
+   "note": "answered by step 6"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3259,9 +3293,10 @@
    "title": "FLUTTER BUILDS PER FLAVOUR",
    "status": "partial",
    "evidence": [
-    "config/scripts/build_android.sh"
+    ".github/workflows/code-checks.yml",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "the release build runs on GitHub (job android-build); the staging app comes later in step 6"
+   "note": "GitHub builds the release app and, for the emulator, the TEST app; a staging app is open, HO-DEP-01, step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3272,29 +3307,30 @@
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": "with the release build, step 6"
+   "note": "one build is stamped and published; the step from a staging app is open, HO-DEP-01, step 19"
   },
   {
    "subtab": "Pipeline & Environments",
    "level": "Level 3 — Continuous integration",
    "id": "3.7",
    "title": "THIRD-PARTY ACTIONS PINNED BY SHA",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/build-plan.json#C5"
+    ".github/workflows/security.yml",
+    "docs/build/step6-checklist-status.json"
    ],
-   "note": "the actions are named by version, not by their exact number; step 6"
+   "note": "every action by its commit; one by a tag was refused in pull request 481"
   },
   {
    "subtab": "Pipeline & Environments",
    "level": "Level 3 — Continuous integration",
    "id": "3.8",
    "title": "LEAST-PRIVILEGE JOB TOKENS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    ".github/workflows/release.yml"
+    "docs/build/step6-checklist-status.json"
    ],
-   "note": "set for the release only; the others in step 6"
+   "note": "answered by point 3.7 of step 6, Build Integrity: every workflow reads only, write rights per job"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3325,20 +3361,22 @@
    "title": "TEST REPORTS KEPT",
    "status": "partial",
    "evidence": [
-    "docs/build/build-plan.json#C5"
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "step 6"
+   "note": "the lists of tested lines are kept for 7 days, not 90, and the results of the tests stand in the log only; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
    "level": "Level 3 — Continuous integration",
    "id": "3.12",
    "title": "PROVENANCE, SBOM AND SIGNATURE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/adr/0021-sbom.json"
+    ".github/workflows/app-release.yml",
+    "config/scripts/verify_release.sh",
+    "docs/build/step6-checklist-status.json"
    ],
-   "note": "the tool is chosen; step 6"
+   "note": "each app release has its origin proof, parts list and stamp, checked before it is published"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3358,9 +3396,10 @@
    "title": "MASTER FILES VALIDATED ON EVERY PULL REQUEST",
    "status": "partial",
    "evidence": [
-    "tools/build-plan/check_build_records.py"
+    "tools/records/check_forms.py",
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "the checks exist; most run on this computer only; step 6"
+   "note": "adapted: every record is compared with its form on each pull request; the list is tools/records/forms.json, there is no master-index.json"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3371,7 +3410,7 @@
    "evidence": [
     "tools/build-plan/check_build_records.py"
    ],
-   "note": "step 6"
+   "note": "no program refuses a JSON object that holds a name twice; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3380,9 +3419,10 @@
    "title": "RECORD IDS UNIQUE AND LINKS RESOLVED",
    "status": "partial",
    "evidence": [
-    "tools/build-plan/check_build_records.py"
+    "tools/build-plan/check_build_records.py",
+    "tools/records/check_documents.py"
    ],
-   "note": "done for the build records; the others in step 6"
+   "note": "ids are checked in the build records, paths and links in all documents; ids across all records are not; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3391,9 +3431,10 @@
    "title": "BUILT FILES MATCH THEIR MASTER",
    "status": "partial",
    "evidence": [
-    "tools/stack/update_lock.py"
+    "tools/records/check_documents.py",
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "each built file has a --check; on GitHub for the contract and the database only; the others in step 6"
+   "note": "adapted: every program that writes a document runs again on GitHub and is compared; the list is tools/records/documents.json"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3402,9 +3443,10 @@
    "title": "EACH MASTER CHECK PROVEN",
    "status": "partial",
    "evidence": [
-    "tests/README.md"
+    "tests/integration/test_record_forms.py",
+    "tests/integration/test_formats.py"
    ],
-   "note": "done for the build records, versions and import rules; the others in step 6"
+   "note": "done for forms, formats, versions, build records and import rules; not proved for every check; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3415,7 +3457,7 @@
    "evidence": [
     "docs/build/build-plan.json#C5"
    ],
-   "note": "step 6"
+   "note": "there is no such report; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3424,9 +3466,10 @@
    "title": "ARROW CHECK FAILS THE PULL REQUEST",
    "status": "partial",
    "evidence": [
-    "design/architecture/architecture-design.json"
+    "config/scripts/check_drawings.sh",
+    "config/scripts/check_nodes.py"
    ],
-   "note": "step 6"
+   "note": "drawings and nodes are checked; not every rule of this point is; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3435,9 +3478,9 @@
    "title": "CONTRACT CHECK FAILS THE PULL REQUEST",
    "status": "partial",
    "evidence": [
-    "contracts/openapi.yaml"
+    "config/scripts/check_contract_lists.py"
    ],
-   "note": "step 6"
+   "note": "the lists of the contract are checked; the arrows against the contracts are not; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3446,9 +3489,9 @@
    "title": "HAND-KEPT COPY FAILS THE PULL REQUEST",
    "status": "partial",
    "evidence": [
-    "docs/build/build-plan.json#C5"
+    "tools/records/check_documents.py"
    ],
-   "note": "step 6"
+   "note": "copies made by a program are compared; a copy made by hand is not searched for; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3457,9 +3500,9 @@
    "title": "CENTRAL FILE MISSING FAILS THE PULL REQUEST",
    "status": "partial",
    "evidence": [
-    "docs/build/build-plan.json#C5"
+    "tools/records/formats.json"
    ],
-   "note": "step 6"
+   "note": "format and form of each record are checked; a missing kind of record is not; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3479,9 +3522,10 @@
    "title": "KNOWN GAP HAS AN END DATE",
    "status": "partial",
    "evidence": [
-    "docs/build/build-plan.json#conditions"
+    "docs/build/build-plan.json#conditions",
+    "config/scripts/check_supply_chain.py"
    ],
-   "note": "conditions have an owner and a date; the check that fails after the date comes in step 6"
+   "note": "an exception of a library fails after its date; a condition of the build plan does not; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3492,7 +3536,7 @@
    "evidence": [
     "contracts/openapi.yaml"
    ],
-   "note": "one old call is marked as ending; its list and check come in step 6"
+   "note": "there is no list of ending parts and no check; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3503,7 +3547,7 @@
    "evidence": [
     "design/db/governance/retention-and-erasure.json"
    ],
-   "note": "the list exists; the check comes in step 6"
+   "note": "the list exists; no check compares it with the tables and logs; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3536,7 +3580,7 @@
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": "with the staging app, step 6, HO-DEP-01"
+   "note": "there is no staging app yet; HO-DEP-01, step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3545,9 +3589,10 @@
    "title": "SECRETS IN A SECRETS STORE",
    "status": "partial",
    "evidence": [
-    "docs/build/build-plan.json#C5"
+    "docs/build/step6-checklist-status.json",
+    "docs/adr/0034-secret-store.json"
    ],
-   "note": "no secret is needed on GitHub yet; the signing key gets its place in step 6"
+   "note": "the signing key is in the protected environment of GitHub; the version robot still has a fixed key; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3558,7 +3603,7 @@
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": "with the staging app, step 6, HO-DEP-01"
+   "note": "there is no staging app yet; HO-DEP-01, step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3567,9 +3612,9 @@
    "title": "IMMUTABLE ARTIFACT REGISTRY",
    "status": "partial",
    "evidence": [
-    "design/deployment/deployment-design.json"
+    "docs/build/step6-checklist-status.json"
    ],
-   "note": "GitHub Releases; with the first release build, step 6"
+   "note": "a published release can no longer be changed (point 4.6 of step 6); how many days things are kept is not written in one place; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3591,7 +3636,7 @@
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": "the rule is written; the staging app comes in step 6"
+   "note": "tests and the speed test use invented bonds; the staging app is open, HO-DEP-01, step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3679,7 +3724,7 @@
    "evidence": [
     "docs/build/build-plan.json#C6"
    ],
-   "note": "a test Google account before the Gmail and backup features, step 7"
+   "note": "a test Google account before the Gmail features and the backup FEAT-163, step 7"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3688,9 +3733,9 @@
    "title": "SECRET ROTATION TESTED",
    "status": "partial",
    "evidence": [
-    "docs/build/build-plan.json#C5"
+    "docs/security/supply-chain.json"
    ],
-   "note": "when the first key is stored on GitHub, step 6"
+   "note": "the plan to change the signing key is written; no key was changed as a trial; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3710,9 +3755,9 @@
    "title": "PRODUCTION GATE",
    "status": "partial",
    "evidence": [
-    "design/deployment/deployment-design.json"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "the rule is written; it works with the staging app and the release build, step 6"
+   "note": "the stamp waits for the yes of the Developer; a green staging run before it is open, HO-DEP-01, step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3723,7 +3768,7 @@
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": "a repair is a new version; tried before the first release, step 19"
+   "note": "a repair is a new version; not tried and timed; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3756,7 +3801,7 @@
    "evidence": [
     "design/deployment/adr/0001-rollout-staging-then-install.json"
    ],
-   "note": "staging first, then the owner's phone; with the staging app, step 6"
+   "note": "staging first, then the phone of the owner; the staging app is open, HO-DEP-01, step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3789,7 +3834,7 @@
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": "the first numbers come with the first release, step 19"
+   "note": "releases exist, the five numbers are not worked out; step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3829,11 +3874,12 @@
    "level": "Level 5 — Common errors & exit",
    "id": "6.1",
    "title": "MANUAL DEPLOY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "design/deployment/deployment-design.json"
+    ".github/workflows/app-release.yml",
+    "docs/build/step6-checklist-status.json"
    ],
-   "note": "only trial builds on the emulator so far; releases come from GitHub, step 6"
+   "note": "absent: releases are built and stamped on GitHub"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3842,9 +3888,9 @@
    "title": "REBUILT FOR PRODUCTION",
    "status": "partial",
    "evidence": [
-    "design/deployment/deployment-design.json"
+    ".github/workflows/app-release.yml"
    ],
-   "note": "with the release build, step 6"
+   "note": "one build is stamped and published; there is no staging build to compare with, HO-DEP-01, step 19"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3862,11 +3908,12 @@
    "level": "Level 5 — Common errors & exit",
    "id": "6.4",
    "title": "UNPINNED ACTION",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/build-plan.json#C5"
+    ".github/workflows/security.yml",
+    "docs/build/step6-checklist-status.json"
    ],
-   "note": "the actions are named by version; step 6"
+   "note": "absent: every action by its commit"
   },
   {
    "subtab": "Pipeline & Environments",
@@ -3965,7 +4012,7 @@
    "evidence": [
     "CONTRIBUTING.md"
    ],
-   "note": "the rule is used, but not written there yet; step 5"
+   "note": "the tests follow the rule (number of the case, then what happens); CONTRIBUTING.md does not say it; step 19"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -3976,41 +4023,43 @@
    "evidence": [
     "docs/planning/test-plan.json"
    ],
-   "note": "step 5"
+   "note": "no rule for a test that fails without a change is written; step 19"
   },
   {
    "subtab": "Quality & Observability Baseline",
    "level": "Level 3 — Test harness",
    "id": "3.1",
    "title": "UNIT HARNESS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
     ".github/workflows/code-checks.yml"
    ],
-   "note": "job code runs all engine and widget tests; a sample per layer and view model comes with the first feature, step 11"
+   "note": "all engine and app tests run on GitHub, for each layer and each page"
   },
   {
    "subtab": "Quality & Observability Baseline",
    "level": "Level 3 — Test harness",
    "id": "3.2",
    "title": "INTEGRATION HARNESS WITH A REAL DATABASE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_engine_start.py"
+    ".github/workflows/code-checks.yml",
+    "apps/backend/tests/test_feat236_first_start.py"
    ],
-   "note": "the tests use a real database file for each run; on GitHub in step 6"
+   "note": "each test uses its own real database file; runs on GitHub"
   },
   {
    "subtab": "Quality & Observability Baseline",
    "level": "Level 3 — Test harness",
    "id": "3.3",
    "title": "CONTRACT TEST HARNESS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_engine_start.py",
+    ".github/workflows/code-checks.yml",
+    "tests/contract/test_feat009_contract.py",
     "apps/frontend/test/core/network/generated/engine_api_test.dart"
    ],
-   "note": "both exist and pass here; on GitHub in step 6"
+   "note": "both sides run on GitHub"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4028,11 +4077,12 @@
    "level": "Level 3 — Test harness",
    "id": "3.5",
    "title": "END-TO-END HARNESS",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/adr/0003-test-tools.json"
+    ".github/workflows/journey-tests.yml",
+    "apps/frontend/integration_test/journeys_test.dart"
    ],
-   "note": "done by scripts on the emulator so far; the kept test comes with the first feature, step 7"
+   "note": "adapted: the TEST app with its engine on the emulator, no staging server"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4041,20 +4091,22 @@
    "title": "WIDGET GOLDEN TESTS",
    "status": "partial",
    "evidence": [
-    "docs/adr/0003-test-tools.json"
+    ".github/workflows/journey-tests.yml",
+    "apps/frontend/test/features/watchlist/feat242_pictures_test.dart"
    ],
-   "note": "with the first shared page parts, step 7"
+   "note": "adapted: approved pictures of the pages in the one theme, not one for each shared part"
   },
   {
    "subtab": "Quality & Observability Baseline",
    "level": "Level 3 — Test harness",
    "id": "3.7",
    "title": "ACCESSIBILITY CHECK IN CI",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/README.md"
+    ".github/workflows/code-checks.yml",
+    "apps/frontend/test/core/widgets/app_frame_test.dart"
    ],
-   "note": "with the first page, step 7"
+   "note": "contrast, size of the touch targets and names are tested on GitHub"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4072,22 +4124,22 @@
    "level": "Level 3 — Test harness",
    "id": "3.9",
    "title": "UNIT TESTS DETERMINISTIC",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/tests/test_secret_store.py"
+    "apps/backend/tests/conftest.py"
    ],
-   "note": "no test needs a network; the shared test clock comes with the first rule that uses a date, step 7"
+   "note": "a test that calls another computer fails; the tests give the day and replace the clock"
   },
   {
    "subtab": "Quality & Observability Baseline",
    "level": "Level 3 — Test harness",
    "id": "3.10",
    "title": "ANDROID INTEGRATION TEST IN CI",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/build-plan.json#C5"
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "step 6"
+   "note": "Android 9 (API 28) and Android 16 (API 36)"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4142,7 +4194,7 @@
    "evidence": [
     "Makefile"
    ],
-   "note": "engine tests have their own temporary folder; parallel runs on one computer are not proven; issue 503"
+   "note": "each engine test has its own folder; several workers on one computer are not proved; step 19"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4175,7 +4227,7 @@
    "evidence": [
     "observability/telemetry-plan.json"
    ],
-   "note": "each call is logged with its time; the daily summary comes with the first job, step 7, HO-OBS-05"
+   "note": "each call is logged with its time; the daily summary is open, HO-OBS-05, step 19"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4208,7 +4260,7 @@
    "evidence": [
     "observability/lock-record.json"
    ],
-   "note": "the version is in the start line of both logs; in the daily summary with HO-OBS-03, step 7"
+   "note": "the version is in the start line of both logs; the daily summary is open, HO-OBS-03, step 19"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4253,7 +4305,7 @@
    "evidence": [
     "apps/frontend/lib/core/storage/shell_log.dart"
    ],
-   "note": "start times, errors and the last end of the app are written; slow frames come with the first page that scrolls, step 7"
+   "note": "start times, errors and the last end of the app are written; slow frames are not; step 19"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4275,7 +4327,7 @@
    "evidence": [
     "observability/alerts/engine.yaml"
    ],
-   "note": "the rules are files in the project; they start to work with the daily summary, step 7, HO-OBS-05"
+   "note": "the rules are files in the project; they start to work with the daily summary, HO-OBS-05, step 19"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4352,7 +4404,7 @@
    "evidence": [
     "design/backend/settings.json"
    ],
-   "note": "owner is there; the removal date comes with the first flag that is switched on, step 7"
+   "note": "each flag has an owner and what it waits for; a removal date is missing; step 19"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4385,7 +4437,7 @@
    "evidence": [
     "design/backend/settings.json"
    ],
-   "note": "two flags; the report comes with the weekly check, step 6"
+   "note": "two flags; there is no report; step 19"
   },
   {
    "subtab": "Quality & Observability Baseline",
@@ -4469,11 +4521,12 @@
    "level": "Level 1 — Plan & order",
    "id": "1.1",
    "title": "SKELETON SCOPE WRITTEN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/foundation.json"
+    "docs/build/foundation.json",
+    "CHANGELOG.md"
    ],
-   "note": "the reading path is there; the first saved row comes with the first feature, step 7"
+   "note": "adapted: Android only; the reading path since 2.2.0, the first saved rows since 2.4.0 (FEAT-236)"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4484,18 +4537,18 @@
    "evidence": [
     "docs/build/foundation.json"
    ],
-   "note": "the order is written; the dates of phone test, review and lock are added at M2 and step 7"
+   "note": "built, reviewed, merged and seen on the phone on 2026-12-21; measured on the phone on 2026-12-31; the lock waits for row 8.2"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
    "level": "Level 1 — Plan & order",
    "id": "1.3",
    "title": "SKELETON TIMEBOX",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/build-plan.json#M2"
+    "CHANGELOG.md"
    ],
-   "note": "begun 2026-12-21; the 10 working days end before M2 (2027-01-08) at the latest, checked there"
+   "note": "begun and released on 2026-12-21 (2.2.0); the first feature followed on 2026-12-23 (2.4.0)"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4527,9 +4580,10 @@
    "title": "SLICE DEPLOYED THROUGH THE PIPELINE",
    "status": "partial",
    "evidence": [
+    ".github/workflows/app-release.yml",
     "design/deployment/deployment-design.json"
    ],
-   "note": "built and tried on this computer; through GitHub in step 6"
+   "note": "built, stamped and published on GitHub; it is put on the phone by hand and there is no staging app, HO-DEP-01, step 19"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4551,29 +4605,30 @@
    "evidence": [
     "observability/adr/0001-local-telemetry-no-otel.json"
    ],
-   "note": "own numbers instead of traces; a call that failed is in both logs, proved with the first page, step 7"
+   "note": "adapted: own numbers of each call in the logs instead of traces (ADR-OBS-0001)"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
    "level": "Level 2 — Walking skeleton",
    "id": "3.5",
    "title": "ERRORS FLOW END TO END",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/lib/core/storage/shell_log.dart"
+    "apps/frontend/lib/core/storage/shell_log.dart",
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
    ],
-   "note": "the error answer and both logs are tested; the message on a page comes with the first page, step 7"
+   "note": "the error answer, the message on the page and both logs are tested"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
    "level": "Level 2 — Walking skeleton",
    "id": "3.6",
    "title": "WRITE PATH INCLUDED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/backend/src/shared/db/__init__.py"
+    "apps/backend/tests/test_feat236_first_start.py"
    ],
-   "note": "the engine creates the tables and tests that it can write; the first saved row comes with the first feature, step 7"
+   "note": "the first feature writes its rows and reads them back"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4591,11 +4646,12 @@
    "level": "Level 2 — Walking skeleton",
    "id": "3.8",
    "title": "OFFLINE AND ERROR STATES SHOWN",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "apps/frontend/lib/core/widgets/start_page.dart"
+    "apps/frontend/test/core/widgets/start_page_test.dart",
+    "apps/frontend/test/features/watchlist/feat009_fetch_test.dart"
    ],
-   "note": "the fault page is there; missing internet is shown by the sync button with the first page, step 7"
+   "note": "the fault page and the messages of a page without an answer are tested"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4626,9 +4682,10 @@
    "title": "CONTRACT TESTS PASS",
    "status": "partial",
    "evidence": [
+    ".github/workflows/code-checks.yml",
     "apps/backend/tests/test_engine_start.py"
    ],
-   "note": "pass here; on GitHub in step 6"
+   "note": "both sides pass on GitHub; the version with the foundation tag is open, row 6.2"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4637,20 +4694,20 @@
    "title": "LATENCY MEASURED",
    "status": "partial",
    "evidence": [
-    "docs/stack/engine-spike.json"
+    "docs/planning/phone-speed.json"
    ],
-   "note": "measured on the emulator; on the phone, M2"
+   "note": "on the phone the question for 100 bonds took 363 ms in the middle and 442 ms at the slowest, goal 200 ms at p95: missed; getHealth itself was measured on the emulator only; step 19"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
    "level": "Level 2 — Walking skeleton",
    "id": "4.2",
    "title": "COLD START MEASURED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/engine-spike.json"
+    "docs/planning/phone-speed.json"
    ],
-   "note": "measured on the emulator; on the phone, M2"
+   "note": "measured on 2026-12-31: 3.97 s in the middle, 3.99 s at worst, goal 3.5 s (a Should): missed; condition FC-1 is proposed in docs/build/foundation.json"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4661,7 +4718,7 @@
    "evidence": [
     "design/db/operations/readiness-checklist.json"
    ],
-   "note": "before the first release, step 19"
+   "note": "the list is for the release of the whole version; step 19"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4690,22 +4747,24 @@
    "level": "Level 2 — Walking skeleton",
    "id": "4.6",
    "title": "ACCESSIBILITY CHECK CLEAR",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "tests/README.md"
+    "apps/frontend/test/core/widgets/app_frame_test.dart",
+    ".github/workflows/code-checks.yml"
    ],
-   "note": "with the first page, step 7"
+   "note": "the automatic checks are green; the walk with the screen reader by hand is issue 504"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
    "level": "Level 2 — Walking skeleton",
    "id": "4.7",
    "title": "RUNS ON THE MID-RANGE DEVICE",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/build-plan.json#M2"
+    "docs/planning/phone-speed.json",
+    ".github/workflows/journey-tests.yml"
    ],
-   "note": "runs on the Android 16 emulator; the phone, M2"
+   "note": "the phone of the Developer has Android 10; the lowest and the highest Android run on the emulator"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4716,7 +4775,7 @@
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": "a repair is a new version; tried before the first release, step 19"
+   "note": "a repair is a new version; not tried and timed; step 19"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4727,7 +4786,7 @@
    "evidence": [
     "design/db/operations/backup-and-restore.json"
    ],
-   "note": "with the backup feature, step 7"
+   "note": "with the backup feature FEAT-163, step 7"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4738,7 +4797,7 @@
    "evidence": [
     "design/deployment/deployment-design.json"
    ],
-   "note": "with the first release, step 19"
+   "note": "releases exist, the five numbers are not worked out; step 19"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4782,7 +4841,7 @@
    "evidence": [
     "observability/runbooks/README.md"
    ],
-   "note": "a page per alert is there; the first page (map, alerts, repair and restore steps) is written in step 19"
+   "note": "nine pages for alerts are there; the first page (map, alerts, repair and restore steps) is open; step 19"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4793,7 +4852,7 @@
    "evidence": [
     "docs/build/foundation.json"
    ],
-   "note": "kit 2.5.682 locked it after the first feature; the lock closes with the sign-off (row 8.2)"
+   "note": "the first feature is released (FEAT-236, 2.4.0); the lock waits for the signature, row 8.2"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4804,7 +4863,7 @@
    "evidence": [
     "docs/build/foundation.json"
    ],
-   "note": "tagged after the first feature"
+   "note": "proposed in foundation.json: 2.4.0+first-start-and-the-old-app, the release with the first feature; the Developer decides with the signature"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4848,7 +4907,7 @@
    "evidence": [
     "docs/build/foundation.json"
    ],
-   "note": "the list exists; its form is not the one of the new kit schema; issue 503"
+   "note": "the list was compared with the code on 2027-01-02; its form is our own, not the one of the kit; step 19"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4877,11 +4936,11 @@
    "level": "Level 4 — Foundation lock",
    "id": "6.9",
    "title": "FEATURE 1 READY",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/feature-order.json"
+    "docs/build/FEAT-236-step7.json"
    ],
-   "note": "FEAT-236 is checked for readiness at the start of step 7"
+   "note": "FEAT-236 was checked for readiness at step 7 and is released"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4892,7 +4951,7 @@
    "evidence": [
     "docs/build/foundation.json"
    ],
-   "note": "the record has its version; the fields changeRequest and previousVersion and their check are missing; closes with repair C of the kit 2.5.838 audit"
+   "note": "not locked yet, so there is no change request; the fields changeRequest and previousVersion and their check come with the first change after the signature, row 8.2"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4921,22 +4980,22 @@
    "level": "Level 4 — Foundation lock",
    "id": "7.3",
    "title": "READ-ONLY SKELETON",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/build/feature-order.json"
+    "apps/backend/tests/test_feat236_first_start.py"
    ],
-   "note": "the first saved row comes with the first feature, step 7"
+   "note": "absent: the first feature writes"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
    "level": "Level 4 — Foundation lock",
    "id": "7.4",
    "title": "SKELETON NEVER MEASURED",
-   "status": "partial",
+   "status": "pass",
    "evidence": [
-    "docs/stack/engine-spike.json"
+    "docs/planning/phone-speed.json"
    ],
-   "note": "start times are measured on the emulator; the phone, M2, before the lock"
+   "note": "absent: start, questions and scrolling were measured on the phone on 2026-12-31; two goals were missed, rows 4.1 and 4.2"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4958,7 +5017,7 @@
    "evidence": [
     "docs/build/foundation.json"
    ],
-   "note": "signed after the first feature"
+   "note": "content made ready on 2027-01-02; waits for the signature of the tech lead and of the Developer"
   },
   {
    "subtab": "Walking Skeleton & Foundation Lock",
@@ -4972,5 +5031,5 @@
    "note": "PROVISIONAL: answered and merged with pull request 476, release 2.2.0; the Developer signs at the end"
   }
  ],
- "updatedOn": "2026-12-31"
+ "updatedOn": "2027-01-02"
 }

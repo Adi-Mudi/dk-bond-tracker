@@ -163,7 +163,6 @@ PROCESS_NAMES = {
     "PYTHONHOME",
     "PYTHONPATH",
     "DKBT_DATA_DIR",
-    "DKBT_PORT",
     "DKBT_BUILD",
     "DKBT_SECRETS_PORT",
     "DKBT_BOOT_COUNT",
@@ -180,7 +179,7 @@ def test_the_app_gives_its_process_no_key_and_no_name_too_many():
     kotlin = (ROOT / "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt").read_text(encoding="utf-8")
     assert kotlin.count("Os.setenv(") == 1
     assert names_too_many(kotlin) == []
-    planted = kotlin.replace('"DKBT_PORT",', '"DKBT_PORT", "DKBT_NONCE",')
+    planted = kotlin.replace('"DKBT_BUILD",', '"DKBT_BUILD", "DKBT_NONCE",')
     assert planted != kotlin and names_too_many(planted) == ["DKBT_NONCE"]
 
 
@@ -209,6 +208,15 @@ def open_parts(manifest):
     return sorted(one.get(name) for one in parts), sorted(one.get(name) for one in tree.iter() if one.tag.startswith("uses-permission"))
 
 
+def test_FEAT236_XC9_TC38_another_app_cannot_say_that_this_is_the_test_app():
+    """MainActivity is exported, so every app may start it. Flutter reads the words of such a start only when the page has no
+    engine of its own; then another app could say the id of the TEST app, which opens without the lock."""
+    kotlin = (ROOT / "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt").read_text(encoding="utf-8")
+    assert "override fun getCachedEngineId() = ENGINE" in kotlin
+    assert kotlin.count("executeDartEntrypoint(") == 1
+    assert "getDartEntrypointArgs" not in kotlin
+
+
 def test_the_app_opens_only_its_first_page_and_asks_for_three_permissions():
     """The look into the finished app compares the names of all parts, but not which of them are open to other apps."""
     manifest = (ROOT / "apps/frontend/android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
@@ -227,3 +235,18 @@ def test_the_builds_for_tests_open_no_part_and_ask_for_no_other_permission(build
     assert open_parts(manifest) == ([], ["android.permission.INTERNET"])
     camera = '<uses-permission android:name="android.permission.CAMERA"/></manifest>'
     assert "android.permission.CAMERA" in open_parts(manifest.replace("</manifest>", camera, 1))[1]
+
+
+def reads_from_outside(kotlin):
+    """Places where the first page takes something from the call that opened it."""
+    return re.findall(r"(?<![\w.])(?:getIntent\b|intent\b|onNewIntent\b)", kotlin)
+
+
+def test_FEAT118_XC9_TC54_the_open_first_page_takes_no_port_from_another_app():
+    """MainActivity is android:exported, so every app may open it with words of its own. Were the port taken from there,
+    another app could send ours to its own engine. Only the private file run/port tells it (ADR-0073)."""
+    kotlin = (ROOT / "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/MainActivity.kt").read_text(encoding="utf-8")
+    assert reads_from_outside(kotlin) == []
+    assert "DKBT_PORT" not in kotlin
+    planted = kotlin.replace('"LC_CTYPE" to "UTF-8",', '"LC_CTYPE" to intent.getStringExtra("port"),')
+    assert planted != kotlin and reads_from_outside(planted) == ["intent"]

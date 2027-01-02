@@ -2,8 +2,8 @@
   "id": "backend-auth-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 5 · Auth & security — pass 2 detail (subtab 7 groups 4–7)",
-  "version": "1.4.5",
-  "versionNote": "the-owner-can-pause-the-app-lock",
+  "version": "1.4.6",
+  "versionNote": "portfolio-goals-and-app-faults",
   "owner": "Claude (tech lead)",
   "updatedOn": "2027-01-02",
   "stage": 5,
@@ -160,7 +160,7 @@
     "S7-L2-4.15": {
       "title": "Exact redirect URI",
       "status": "done",
-      "design": "One redirect URI registered with Google: http://127.0.0.1:5000/auth/google/callback (contract path fixed). Google compares it exactly; the engine accepts the callback only on that exact path and only with a state it issued. Open check: Google limits the loopback redirect to some OAuth client types (desktop-type clients); which client type the app registers, and whether the loopback redirect stays allowed for it, is HO-S5-03 to Stage 6 Integrations — a change there would be a contract change.",
+      "design": "How Google sends the owner back to the app is not built and not decided: a browser does not trust the certificate of our port (ADR-0068), so this way needs its own decision (ADR-0068, ADR-0073). The contract keeps the path /auth/google/callback. Whatever way is decided, the engine accepts the callback only on that exact path and only with a state it issued. Open check: Google limits the loopback redirect to some OAuth client types (desktop-type clients); which client type the app registers, and whether the loopback redirect stays allowed for it, is HO-S5-03 to Stage 6 Integrations — a change there would be a contract change.",
       "evidence": [
         "contracts/openapi.yaml oauthCallback, servers"
       ]
@@ -650,7 +650,7 @@
     {
       "id": "HO-S5-03",
       "to": "Stage 6 Integrations",
-      "item": "Google OAuth client type and redirect: confirm the loopback redirect http://127.0.0.1:5000/auth/google/callback is allowed for the registered client type (else custom scheme / App Link — contract change); send alert e-mail with the Gmail API (gmail.send scope) rather than SMTP XOAUTH2 (full mail scope)",
+      "item": "Google OAuth client type and redirect: decide the way back from the browser; how Google sends the owner back to the app is not built and not decided: a browser does not trust the certificate of our port (ADR-0068), so this way needs its own decision (ADR-0068, ADR-0073); send alert e-mail with the Gmail API (gmail.send scope) rather than SMTP XOAUTH2 (full mail scope)",
       "from": "S7-L2-4.15, 4.19",
       "status": "open"
     },

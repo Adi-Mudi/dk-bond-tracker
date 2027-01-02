@@ -1,0 +1,117 @@
+{
+ "$schema": "docs/release/product-audits/record.schema.json",
+ "id": "product-audit-001",
+ "title": "The app compared with its documents, 001",
+ "version": "1.0.0",
+ "versionNote": "compared-with-the-app",
+ "status": "in use",
+ "owner": "tech-lead",
+ "updatedOn": "2027-01-02",
+ "from": "b844e77a71c2cf9a0698cf2dc66a12ea5ae581c8",
+ "read_at": "7e53a78c14b944a617c550a140c2436aec259cdd",
+ "app": "TEST app 3.5.0, release build for the emulator, sha256 d9c7c6cad64dfbe38e2a390d6caa2b810daa7ce41e2dfc2d61f21486ef37f2d6, versionName 3.5.0-test, versionCode 7210, commit 7e53a78c14b944a617c550a140c2436aec259cdd with one line changed for the build: a release file also gets the id and the name of the TEST app. Looked at in an Android 9 emulator, not on a phone, with 13 invented bonds, closed websites and animations off. The phone file comes from the same commit, the same changed line and the same command, for another processor (versionCode 5210); it is not the same file. Never seen: a Fetch that finds a bond on a real website, unlocking by fingerprint, and an error answer above 8 KB. Two rounds: in the first the names of the websites did not reach the silent test website and the Sync button was not found, so nothing of it counts; every look here is from the second.",
+ "compared_by": "The phone tester, a Claude Code session of its own that built none of the five changes and not this file; it opened the pictures and answers itself. The scenes were made by the script of a builder.",
+ "reasons_read_by": "Adi-Mudi",
+ "compare": [
+  {
+   "pull": 606,
+   "title": "feat(app): #605 FEAT-118 one app with all approved changes",
+   "screen": {
+    "document": "docs/user/how-to/fetch-the-facts-of-one-isin.json | and the Fetch button counts the seconds.",
+    "seen": "After the tap the form reads Checking and the button counts up to 20; 1, 2, 4, 7 and 9 were among the numbers seen. After about 21 seconds it reads No answer and \"Bond websites down. Tap Fetch again in 60 seconds.\", and button and sentence count down together; the last picture shows 23. There is no ring, because animations are off in the emulator (FEAT-009.XC-46 says so). The end at 0 was not seen.",
+    "same": true
+   },
+   "answer": {
+    "document": "contracts/openapi.yaml | HTTPS with TLS 1.3 only; the engine binds to 127.0.0.1 only.",
+    "seen": "The engine speaks TLS 1.3, refuses TLS 1.2 itself with the alert protocol_version and gives plain HTTP no answer. Port 5000 listens only on 127.0.0.1.",
+    "same": true
+   },
+   "setting": {
+    "document": "design/backend/settings.json | how the websites are asked: times, attempts, redirects, sizes and kept answers",
+    "seen": "The settings file inside the running app holds these values, among them attempts 3, redirects 3, deadline 24 seconds and kept answers 32; it is the same as in the commit, byte for byte. In one Fetch most websites were asked exactly 3 times, and the Fetch ended after about 21 seconds, within the deadline. The other values were read, not seen at work.",
+    "same": true
+   }
+  },
+  {
+   "pull": 611,
+   "title": "fix(app): FEAT-118 long answers reach the app in one piece",
+   "screen": {
+    "document": "docs/specs/FEAT-118.json | the app reads the same values, sign for sign",
+    "seen": "All 13 bonds of the answer (17640 bytes) stand on the page. Company, ISIN, Expected Yield, payout cycle and last day are the same as in the answer for each bond. That the app itself got this list packed cannot be seen on the page.",
+    "same": true
+   },
+   "answer": {
+    "document": "design/backend/api/api-detail.json | an answer above 8 KB, also an error answer, is packed with gzip when the request says Accept-Encoding: gzip",
+    "seen": "The list of 17640 bytes comes packed with 1396 bytes, with Content-Encoding gzip, Vary and the packed Content-Length. Unpacked it is the same, byte for byte, as the list asked for without gzip, which comes unpacked. An error answer above 8 KB was not seen.",
+    "same": true
+   },
+   "setting": {
+    "document": "design/backend/settings.json | an answer above this size is packed with gzip when the app asks for it (ADR-0070)",
+    "seen": "The settings file inside the running app says pack_above_bytes 8192. Asked with gzip, a list of 7056 bytes comes unpacked and a list of 8399 bytes comes packed.",
+    "same": true
+   }
+  },
+  {
+   "pull": 560,
+   "title": "docs(reviews): full audit of the tools kit 2.5.838",
+   "screen": {
+    "document": "docs/user/how-to/fetch-the-facts-of-one-isin.json | is not checked yet. It is COMING SOON.",
+    "seen": "In Details the box Default History shows the tag COMING SOON and the words Not checked yet. Also seen: the page App locked with Unlock, and the Dashboard after the PIN. Android lets nobody take a picture of its own PIN page: that it asked and refused a wrong PIN is known only from the words read from the screen.",
+    "same": true
+   },
+   "answer": {
+    "document": "contracts/schemas/sync-result.json | True when the last reading of NSE was given up at a day that is still missing",
+    "seen": "After a Sync in which no website answered, /sync says nseSilent true, nseReading false and latestTradingDay 2026-12-25; after a new start of the app it says the same. The page first shows the red strip Could not sync your watchlist; after Dismiss it shows \"NSE did not answer. Liquidity is from 25 Dec. Tap Sync again later.\" A Sync in which only NSE is silent was not seen.",
+    "same": true
+   },
+   "setting": {
+    "document": "design/backend/settings.json | what the answers tell about the server: nothing, from shared/config/engine-settings.json",
+    "seen": "The settings file inside the running app gives the server no name (name null), and none of the 10 answers that were kept with their heads has a line Server.",
+    "same": true
+   }
+  },
+  {
+   "pull": 662,
+   "title": "fix(release): #660 FEAT-009 a taken document number is refused",
+   "answer": {
+    "document": "docs/specs/FEAT-118.json | a missing or wrong nonce gets 401 before anything runs",
+    "seen": "Without the key and with a wrong key the engine answers 401 authRequired, with the number of the request and no bond. That nothing ran before it cannot be seen from outside. 662 changed only version lines in the files of the engine.",
+    "same": true
+   },
+   "setting": {
+    "document": "design/backend/settings.json | requests answered at the same time, from shared/config/engine-settings.json",
+    "seen": "The settings file inside the running app says threads 4, the value of the document. 662 changed only its version lines and its day; 611 raised the version again, so the app holds 0.3.0. The second file that 662 changed, library-doors.json, is not in the app.",
+    "same": true
+   }
+  },
+  {
+   "pull": 620,
+   "title": "fix(versions): #618 the release is the same on every day",
+   "nothing_to_see": "Only the release program, its test and two records changed; no file of the app is among them."
+  }
+ ],
+ "reasons": [
+  {
+   "pull": 662,
+   "reason": "no visible change",
+   "true": true,
+   "why": "Asked by the main Claude: 'Do you confirm that the number repair (change 662) changed nothing in the app?', with the advice 'yes'. The words of the Developer, 2027-01-02 about 06:04: 'So, what is your recommendation? Fixing only, right? Proceed on your recommendation.' They follow the advice; the Developer did not say 'yes' in a word of their own. The main Claude passed the words on to the writer of this record."
+  }
+ ],
+ "mismatches": [],
+ "counts": {
+  "changes": 14,
+  "without_a_document": {
+   "no visible change": 1
+  },
+  "mismatches": 0,
+  "documents_missing": 0
+ },
+ "known_faults": [
+  {
+   "what": "A value that equals the one of the website is called changed: \"You changed this. Website: ₹ 100\", and a name that differs only in capital letters",
+   "seen": "TEST app 5209, form of IN0020200294, on the phone, 2027-01-01; not looked at again in 3.5.0",
+   "repair": "pull request 613, still open and not in this version"
+  }
+ ]
+}

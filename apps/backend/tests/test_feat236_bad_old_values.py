@@ -36,6 +36,17 @@ def test_goal_with_an_unreadable_amount_or_wrong_dates_stays(tmp_path):
     ]
 
 
+def test_FEAT236_AC4_TC8_an_old_goal_of_more_than_732_months_stays(tmp_path):
+    old = Old(tmp_path)
+    old.goal("Longest", start="2000-01-01", end="2060-12-31")
+    old.goal("Too long", start="1990-01-01", end="2060-12-31")
+    old.close()
+    start(tmp_path)
+    assert rows(tmp_path, "SELECT goal_name FROM goal") == [("Longest",)]
+    assert alerts(tmp_path) == [(STAY, "Old goal Too long: it has more than 732 months. Please add it by hand.")]
+    assert count(tmp_path, "financial_goals", "name = 'Too long'", file="legacy-bonds.db") == 1
+
+
 def test_not_a_number_infinity_and_a_text_coupon_stay(tmp_path):
     old = Old(tmp_path)
     old.bought("Nan Ltd", "INE801N0701", "NaN")

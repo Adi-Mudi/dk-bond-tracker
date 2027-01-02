@@ -19,16 +19,34 @@ class ShellLog {
   static const _stackLimit = 8000;
   static const _severity = {'DEBUG': 5, 'INFO': 9, 'WARNING': 13, 'ERROR': 17};
 
-  /// An ISIN and the keys of Google, as in the engine (shared/logging).
-  /// The third mask of the engine, an e-mail address, is [_words].
-  static final _masks = RegExp(
-    r'\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|ya29\.[\w-]+|1//[\w-]+',
+  /// An ISIN, one of India also when it touches a number or a word, and the one key
+  /// of Google, as in the engine (shared/logging). Our own ids (ULID) hold no I,
+  /// so they stay readable. (?=(…)) also finds one that begins inside another
+  /// private value.
+  static final _keys = RegExp(
+    r'(?=(\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|IN[A-Z0-9]{9}[0-9]|'
+    r'1//[\w\x80-\uffff-]+))',
   );
 
-  /// A whole word, with the rest of the address if it is one. Each letter is
-  /// read once, so a name longer than 64 letters leaves nothing and costs no time.
-  static final _words = RegExp(r'[\w.+-]+(@[\w-]+\.[\w.]+)?');
-  static final _numbers = RegExp(r'\d[\d,.]*\d');
+  /// The other key of Google, with every dot in it. Not in [_keys]: there each
+  /// "ya29." would read the same letters again.
+  static final _tokens = RegExp(r'ya29\.[\w.\x80-\uffff-]+');
+
+  /// A whole word, with the rest of the address if it is one, and of every
+  /// address that hangs on it. Each letter is read once, so a name longer than
+  /// 64 letters leaves nothing and costs no time. Every sign from \x80 on counts
+  /// as a letter, as in the engine.
+  static final _words = RegExp(
+    r"[\w.+'\x80-\uffff-]+(@[\w\x80-\uffff-]+\.[\w.\x80-\uffff-]+)*",
+  );
+  // The rest of a number that touches a hidden place, in front of it or behind
+  // it, goes too.
+  // \p{Nd} is a digit of any script, as \d is in the engine.
+  static final _numbers = RegExp(
+    r'(?<=\*\*\*)[\p{Nd},.]*\p{Nd}|'
+    r'\p{Nd}[\p{Nd},.]*(?:\p{Nd}|(?=\*\*\*))',
+    unicode: true,
+  );
 
   final DateTime Function() _clock;
   final String _startedAt;
@@ -44,16 +62,29 @@ class ShellLog {
   static String _cut(String safe, int limit) =>
       safe.length > limit ? safe.substring(0, limit) : safe;
 
-  static String _hide(String text) => text
-      .replaceAllMapped(_words, (one) => one[1] == null ? one[0]! : '***')
-      .replaceAll(_masks, '***');
+  /// All masks look at the text as it came: an address that is taken out first
+  /// would leave a half of the key beside it. The same as in the engine.
+  static String _hide(String text) {
+    final places = [
+      for (final word in _words.allMatches(text))
+        if (word[1] != null) (word.start, word.end),
+      for (final token in _tokens.allMatches(text)) (token.start, token.end),
+      for (final key in _keys.allMatches(text))
+        (key.start, key.start + key[1]!.length),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final kept = StringBuffer();
+    var done = 0;
+    for (final (start, end) in places) {
+      if (start >= done) kept.write('${text.substring(done, start)}***');
+      if (end > done) done = end;
+    }
+    return '$kept${text.substring(done)}';
+  }
 
-  /// A message can repeat what the owner typed, so its numbers go too. An ISIN
-  /// that touched a number or a key stands alone only then, so [_masks] looks again.
-  static String maskMessage(String text) => _cut(
-    _hide(text).replaceAll(_numbers, '#').replaceAll(_masks, '***'),
-    _textLimit,
-  );
+  /// A message can repeat what the owner typed, so its numbers go too. A foreign
+  /// ISIN that touched a number stands alone only then, so it looks again.
+  static String maskMessage(String text) =>
+      _cut(_hide(_hide(text).replaceAll(_numbers, '#')), _textLimit);
 
   static String maskTrace(String text) => mask(text, _stackLimit);
 

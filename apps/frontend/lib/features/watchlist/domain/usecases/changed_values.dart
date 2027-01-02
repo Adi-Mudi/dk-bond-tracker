@@ -12,7 +12,12 @@ bool isChanged(Fact fact, BondFacts site, OwnValues own) {
     return false;
   }
   final told = siteValue(fact, site);
-  return told != null && told != own.value(fact);
+  final typed = own.value(fact);
+  // The same company name in other capital letters is the same name.
+  if (fact == Fact.company && told is String && typed is String) {
+    return told.toLowerCase() != typed.toLowerCase();
+  }
+  return told != null && told != typed;
 }
 
 /// The changed boxes in the order of the form. Rating and Rating Agency are

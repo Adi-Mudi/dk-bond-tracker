@@ -14,9 +14,11 @@ void main() {
   tearDown(() => dir.deleteSync(recursive: true));
 
   File key() => File('${dir.path}/run/nonce');
-  Future<void> writeKey(String value) async {
+  File door() => File('${dir.path}/run/port');
+  Future<void> writeKey(String value, [String port = '40001']) async {
     key().createSync(recursive: true);
     key().writeAsStringSync(value);
+    door().writeAsStringSync(port);
   }
 
   Engine engine(
@@ -43,9 +45,9 @@ void main() {
         (v) async {
           env = v;
           expect(
-            key().existsSync(),
-            isFalse,
-            reason: 'the old key is removed first',
+            (key().existsSync(), door().existsSync()),
+            (false, false),
+            reason: 'the old key and the old port are removed first',
           );
           // As on the phone: run returns at once, the engine is ready later.
           Timer(const Duration(milliseconds: 30), () => writeKey('new'));
@@ -61,11 +63,7 @@ void main() {
       expect(await e.start(release: true), '1.2.3');
       expect(keys, ['new', 'new', 'new']);
       expect(key().existsSync(), isFalse);
-      expect(env, {
-        'DKBT_DATA_DIR': dir.path,
-        'DKBT_PORT': '5000',
-        'DKBT_BUILD': 'release',
-      });
+      expect(env, {'DKBT_DATA_DIR': dir.path, 'DKBT_BUILD': 'release'});
     },
   );
 
@@ -115,9 +113,30 @@ void main() {
       ),
     );
     expect(runs, 0);
+    expect(File('${dir.path}/run/space').existsSync(), isFalse);
     works = true;
     expect(await e.start(release: true), '1.0.0');
     expect(runs, 1);
+  });
+
+  test('FEAT118 XC6 TC48 a phone that is full before the certificate is '
+      'written is told as full', () async {
+    var runs = 0;
+    Directory('${dir.path}/run').createSync();
+    // Linux says of this file that there is no space left, as a full phone does.
+    Link('${dir.path}/run/space').createSync('/dev/full');
+    final e = engine(
+      (_) async => runs++,
+      (_) async => http.Response('', 500),
+      newLock: (_) async => throw PlatformException(code: 'identity'),
+    );
+    await expectLater(
+      e.start(release: true),
+      throwsA(
+        isA<EngineNotReady>().having((x) => x.reason, 'reason', storageFull),
+      ),
+    );
+    expect(runs, 0);
   });
 
   test('stops waiting when the engine cannot be started', () async {
@@ -136,21 +155,24 @@ void main() {
     await expectLater(e.start(release: false), throwsA(isA<EngineNotReady>()));
   });
 
-  test('a slow engine is waited for again, not started twice', () async {
-    var runs = 0;
-    var ready = false;
-    final e = engine(
-      (_) async => runs++,
-      (_) async => ready
-          ? http.Response('{"status":"ok","version":"1.0.0"}', 200)
-          : http.Response('', 503),
-    );
-    await expectLater(e.start(release: true), throwsA(isA<EngineNotReady>()));
-    await writeKey('late');
-    ready = true;
-    expect(await e.start(release: true), '1.0.0');
-    expect(runs, 1);
-  });
+  test(
+    'FEAT118 XC9 TC52 a slow engine is waited for again, not started twice',
+    () async {
+      var runs = 0;
+      var ready = false;
+      final e = engine(
+        (_) async => runs++,
+        (_) async => ready
+            ? http.Response('{"status":"ok","version":"1.0.0"}', 200)
+            : http.Response('', 503),
+      );
+      await expectLater(e.start(release: true), throwsA(isA<EngineNotReady>()));
+      await writeKey('late');
+      ready = true;
+      expect(await e.start(release: true), '1.0.0');
+      expect(runs, 1);
+    },
+  );
 
   test('a stopped engine is noticed at once and started again', () async {
     var runs = 0;
@@ -180,11 +202,77 @@ void main() {
       (_) async => http.Response('{"status":"ok","version":"1.0.0"}', 200),
     );
     await e.start(release: true);
-    expect(e.nonce, 'first');
-    await writeKey('second');
-    expect(e.nonce, 'second');
-    expect(key().existsSync(), isFalse);
-    expect(e.nonce, 'second');
+    expect(e.door, (port: 40001, nonce: 'first'));
+    await writeKey('second', '40002');
+    expect(e.door, (port: 40002, nonce: 'second'));
+    expect((key().existsSync(), door().existsSync()), (false, false));
+    expect(e.door, (port: 40002, nonce: 'second'));
+  });
+
+  test('FEAT118 XC9 TC44 a new start forgets the old port and the old key, '
+      'also when the new engine tells none', () async {
+    final asked = <int>[];
+    var runs = 0;
+    final e = engine(
+      (_) async {
+        if (++runs == 1) await writeKey('first');
+      },
+      (r) async {
+        asked.add(r.url.port);
+        return http.Response('{"status":"ok","version":"1.0.0"}', 200);
+      },
+    );
+    await e.start(release: true);
+    expect(e.door, (port: 40001, nonce: 'first'));
+    File('${dir.path}/run/stopped').createSync();
+    await expectLater(
+      e.start(release: true),
+      throwsA(
+        isA<EngineNotReady>().having((x) => x.reason, 'reason', 'no_answer'),
+      ),
+    );
+    expect(asked, [40001]);
+    expect((runs, e.door), (2, null));
+  });
+
+  for (final (name, text) in [
+    ('missing', null),
+    ('empty', ''),
+    ('no number', 'port'),
+    ('too low', '80'),
+    ('too high', '65536'),
+  ]) {
+    test('FEAT118 XC9 TC47 the told port is $name: the app waits, asks nobody '
+        'and reads no key', () async {
+      var asked = 0;
+      final e = engine(
+        (_) async {
+          key().createSync(recursive: true);
+          key().writeAsStringSync('new');
+          if (text != null) door().writeAsStringSync(text);
+        },
+        (_) async {
+          asked++;
+          return http.Response('{"status":"ok","version":"1.0.0"}', 200);
+        },
+      );
+      await expectLater(
+        e.start(release: true),
+        throwsA(
+          isA<EngineNotReady>().having((x) => x.reason, 'reason', 'no_answer'),
+        ),
+      );
+      expect((asked, e.door, key().existsSync()), (0, null, true));
+    });
+  }
+
+  test('FEAT118 XC9 TC47 a port without its key is not used', () async {
+    final e = engine((_) async {
+      door().createSync(recursive: true);
+      door().writeAsStringSync('40001');
+    }, (_) async => http.Response('{"status":"ok","version":"1.0.0"}', 200));
+    await expectLater(e.start(release: true), throwsA(isA<EngineNotReady>()));
+    expect((e.door, door().existsSync()), (null, true));
   });
 
   for (final (full, raises, want) in [

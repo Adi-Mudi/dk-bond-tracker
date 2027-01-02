@@ -10,6 +10,7 @@ Health = Literal["achieved", "behind", "dueSoon", "onTrack"]
 MonthState = Literal["met", "missed", "open", "later", "notCounted"]
 SOON_MONTHS = 3
 FIRST_YEAR, LAST_YEAR = 2000, 2060
+MOST_MONTHS = (LAST_YEAR - FIRST_YEAR + 1) * 12  # the contract names it too; a goal of the old app keeps to it as well
 MOST_MINOR = 9_007_199_254_740_991  # the largest amount of the contract
 
 
@@ -93,6 +94,11 @@ def month_of(on: dt.date) -> str:
 
 def month_count(on: dt.date) -> int:
     return on.year * 12 + on.month - 1
+
+
+def length_of(start_on: dt.date, end_on: dt.date) -> int:
+    """How many months a goal has, the first and the last one included."""
+    return month_count(end_on) - month_count(start_on) + 1
 
 
 def months_of(start_on: dt.date, end_on: dt.date) -> tuple[str, ...]:
@@ -206,7 +212,7 @@ def slips(goal: Goal) -> list[tuple[str, str]]:
     for field, on in (("/startDate", goal.start_on), ("/endDate", goal.end_on)):
         if not FIRST_YEAR <= on.year <= LAST_YEAR:
             found.append((field, f"must be from {FIRST_YEAR} to {LAST_YEAR}"))
-    months = month_count(goal.end_on) - month_count(goal.start_on) + 1
+    months = length_of(goal.start_on, goal.end_on)
     if months < 2:
         found.append(("/endDate", "must be a month after the start date"))
     if goal.monthly_minor < 1:

@@ -33,7 +33,7 @@ import 'package:app/l10n/app_localizations.dart';
 
 final ShellLog _log = ShellLog();
 
-void main() {
+void main(List<String> startWords) {
   WidgetsFlutterBinding.ensureInitialized();
   _log.catchErrors();
   WidgetsBinding.instance.addPostFrameCallback((_) => logStart(_log));
@@ -45,7 +45,7 @@ void main() {
           EngineApi(
             ApiClient(
               client: _line,
-              nonce: () => _engine!.nonce,
+              door: () => _engine?.door,
               ready: () async => _started,
               onFailure: (operation, status, failure, time) =>
                   _log.event('WARNING', 'api_call_failed', {
@@ -66,6 +66,7 @@ void main() {
       child: DkBondAlertApp(
         startEngine: () => _started = startEngine(),
         unlock: unlock,
+        startWords: startWords,
       ),
     ),
   );
@@ -107,6 +108,10 @@ Future<void> logStart(ShellLog log) async {
 
 final _line = EngineLine();
 Engine? _engine;
+
+/// Only a test puts another engine here: Python runs inside the app on a phone.
+@visibleForTesting
+Future<void> Function(Map<String, String> environment) runEngine = runPython;
 Future<String>? _started;
 int _attempt = 0;
 
@@ -117,7 +122,7 @@ Future<String> startEngine() async {
   if (_attempt++ == 0) _log.open(data);
   final engine = _engine ??= Engine(
     dataDir: data,
-    run: runPython,
+    run: runEngine,
     newLock: (folder) async => _line.trust(await newIdentity(folder)),
     client: _line,
   );
@@ -140,11 +145,15 @@ class DkBondAlertApp extends ReadingStatefulWidget {
   const DkBondAlertApp({
     required this.startEngine,
     required this.unlock,
+    this.startWords = const [],
     super.key,
   });
 
   final Future<String> Function() startEngine;
   final Unlock unlock;
+
+  /// What Android says at the start: the id of this app.
+  final List<String> startWords;
 
   @override
   ReadingState<DkBondAlertApp> createState() => _DkBondAlertAppState();
@@ -269,9 +278,9 @@ class _DkBondAlertAppState extends ReadingState<DkBondAlertApp> {
         builder: (context, state) {
           final failed =
               state.connectionState == ConnectionState.done && state.hasError;
-          // Only a debug build on the Developer's phone can leave the lock out; a release build never does.
-          const noLock =
-              kDebugMode && bool.fromEnvironment('DKBT_TEST_WITHOUT_LOCK');
+          // The TEST and DEV app open without the lock, the real app never does,
+          // unless the owner turned it off or paused it.
+          final noLock = opensWithoutLock(widget.startWords);
           final page = failed
               ? FaultPage(
                   storageFull: switch (state.error) {
@@ -291,10 +300,11 @@ class _DkBondAlertAppState extends ReadingState<DkBondAlertApp> {
                   nothingPrivate: failed,
                   child: page,
                 );
-          return kReleaseMode
+          final ribbon = ribbonOf(widget.startWords);
+          return ribbon == null
               ? shown
               : Banner(
-                  message: 'TEST',
+                  message: ribbon,
                   location: BannerLocation.topStart,
                   child: shown,
                 );

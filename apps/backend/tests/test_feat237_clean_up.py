@@ -294,6 +294,95 @@ def test_FEAT237_XC14_TC98_a_locked_database_is_asked_once_and_not_for_each_bond
     assert bond_of(phone) and bond_of(phone, OTHER)
 
 
+def test_FEAT237_XC14_TC110_the_quiet_number_is_the_one_of_sqlite():
+    assert storing.FILE_BUSY == sqlite3.SQLITE_BUSY
+
+
+def events(lines):
+    return [(one["event"], one["level"]) for one in map(json.loads, lines.splitlines())]
+
+
+def test_FEAT237_XC14_TC109_a_clean_up_that_finds_the_file_busy_is_no_fault(phone, log_lines):
+    """A save writes in the same moment: one quiet line, nothing is deleted, and the next clean-up does the work."""
+    look_up(phone)
+    look_up(phone, OTHER)
+    kept, late = phone.content(*OF_THE_BOND), phone.now + 30 * HOUR
+    before = len(log_lines().splitlines())
+    with phone.database.write():
+        storing.clean_up(phone.database, late)
+    lines = "\n".join(log_lines().splitlines()[before:])
+    assert events(lines) == [("job_postponed", "INFO")]
+    assert "locked" not in lines  # the speed test takes this word for a fault
+    assert phone.content(*OF_THE_BOND) == kept
+    storing.clean_up(phone.database, late)
+    assert (bond_of(phone), bond_of(phone, OTHER)) == (None, None)
+
+
+@pytest.mark.parametrize(
+    "code", ["SQLITE_LOCKED", "SQLITE_FULL", "SQLITE_IOERR", "SQLITE_CORRUPT", "SQLITE_READONLY", None]
+)
+def test_FEAT237_XC14_TC110_every_other_fault_of_the_file_stays_an_error(phone, monkeypatch, log_lines, code):
+    """Also one that says the same words: only the number SQLITE_BUSY is quiet."""
+    look_up(phone)
+    fault = sqlite3.OperationalError("database is locked")
+    if code:
+        fault.sqlite_errorcode = getattr(sqlite3, code)
+
+    def broken(*_):
+        raise fault
+
+    before = len(log_lines().splitlines())
+    monkeypatch.setattr(Database, "write", broken)
+    storing.clean_up(phone.database, phone.now + 30 * HOUR)
+    assert events("\n".join(log_lines().splitlines()[before:])) == [("job_failed", "ERROR")] * 2
+
+
+def test_FEAT237_XC14_TC110_a_busy_file_hides_no_fault_of_the_other_step(phone, monkeypatch, log_lines):
+    look_up(phone)
+    refuse_delete(phone, "issuer_company")
+    clear = storing.clear_snapshots
+
+    def busy(*given):
+        with phone.database.write():
+            return clear(*given)
+
+    before = len(log_lines().splitlines())
+    monkeypatch.setattr(storing, "clear_snapshots", busy)
+    storing.clean_up(phone.database, phone.now + 30 * HOUR)
+    assert sorted(events("\n".join(log_lines().splitlines()[before:]))) == [
+        ("job_failed", "ERROR"),
+        ("job_postponed", "INFO"),
+    ]
+
+
+def test_FEAT237_XC14_TC110_a_file_busy_after_a_fault_does_not_hide_that_fault(phone, monkeypatch, log_lines):
+    """After a fault the bonds go one by one, and a save can come before each of them."""
+    look_up(phone)
+    look_up(phone, OTHER)
+    refuse_delete(phone, "issuer_company")
+    drop = storing.drop_alone
+
+    def busy(*given):
+        with phone.database.write():
+            return drop(*given)
+
+    before = len(log_lines().splitlines())
+    monkeypatch.setattr(storing, "drop_alone", busy)
+    storing.clean_up(phone.database, phone.now + 30 * HOUR)
+    lines = "\n".join(log_lines().splitlines()[before:])
+    assert events(lines) == [("job_failed", "ERROR"), ("job_postponed", "INFO")]
+    assert "a fault" in lines and "locked" not in lines
+    assert bond_of(phone) and bond_of(phone, OTHER)
+
+
+def test_FEAT237_XC14_TC110_a_fetch_that_finds_the_file_busy_stays_an_error(phone, log_lines):
+    """Only the clean-up is quiet: a Fetch that cannot be stored is a fault."""
+    before = len(log_lines().splitlines())
+    with phone.database.write(), pytest.raises(sqlite3.OperationalError, match="locked"):
+        phone.fetch(bond_a("indiabondinfo", CRISIL))
+    assert ("job_failed", "ERROR") in events("\n".join(log_lines().splitlines()[before:]))
+
+
 def test_FEAT237_XC14_TC97_a_bond_in_use_is_not_even_on_the_list(phone):
     look_up(phone)
     look_up(phone, OTHER)

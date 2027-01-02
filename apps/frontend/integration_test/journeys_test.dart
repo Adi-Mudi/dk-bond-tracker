@@ -4,19 +4,19 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app/core/constants/app_settings.dart';
 import 'package:app/core/network/api_client.dart';
 import 'package:app/core/network/connection.dart';
 import 'package:app/core/network/engine.dart';
 import 'package:app/core/network/generated/engine_api.dart';
-import 'package:app/core/storage/lock_sign.dart';
 import 'package:app/core/storage/phone_lock.dart';
+import 'package:app/core/widgets/app_frame.dart';
 import 'package:app/core/widgets/app_lock.dart';
 import 'package:app/core/widgets/app_text_field.dart';
 import 'package:app/features/settings/data/repositories/app_lock_store.dart';
 import 'package:app/features/watchlist/presentation/widgets/ledger_view.dart';
 import 'package:app/features/watchlist/presentation/widgets/own_fact.dart';
 import 'package:app/features/watchlist/presentation/widgets/remove_window.dart';
-import 'package:app/l10n/app_localizations.dart';
 import 'package:app/main.dart' as app;
 import 'package:flutter/material.dart';
 import 'package:app/core/utils/state.dart';
@@ -34,6 +34,18 @@ const risky = 'INE000Y07019';
 const second = 'INE000Z07016';
 const third = 'INE000W07013';
 const unknown = 'INE000V07015';
+const many = [
+  'INE010X07010',
+  'INE020X07019',
+  'INE030X07018',
+  'INE040X07017',
+  'INE050X07016',
+  'INE060X07015',
+  'INE070X07014',
+  'INE080X07013',
+  'INE090X07012',
+  'INE100X07019',
+];
 
 const emptyList = 'No bonds in your watchlist yet';
 const lowered = 'Danger: CARE lowered it';
@@ -41,9 +53,11 @@ const lowered = 'Danger: CARE lowered it';
 /// On a phone the journeys have a folder and an engine of their own, so that
 /// the bonds and the secrets of the test app stay; empty on an emulator.
 const ownFolder = String.fromEnvironment('DKBT_JOURNEYS_FOLDER');
-const ownPort = 5001;
 
 late final Directory data;
+
+/// The id of the app, as Android gives it at the start.
+late final List<String> startWords;
 
 /// The network of a phone stays on: then the journeys say if it is there.
 var offline = false;
@@ -53,10 +67,16 @@ void websites({
   String line = 'up',
   List<String> lowered = const [],
   bool closeInSave = false,
+  String nse = 'up',
 }) {
   offline = line == 'offline';
   File('${data.path}/journey.json').writeAsStringSync(
-    jsonEncode({'line': line, 'lowered': lowered, 'closeInSave': closeInSave}),
+    jsonEncode({
+      'line': line,
+      'lowered': lowered,
+      'closeInSave': closeInSave,
+      'nse': nse,
+    }),
   );
 }
 
@@ -155,11 +175,11 @@ Future<void> type(WidgetTester tester, Finder field, String text) async {
 }
 
 final line = EngineLine();
+late List<int> identity;
 final ownEngine = Engine(
   dataDir: data,
-  port: ownPort,
   run: runPython,
-  newLock: (folder) async => line.trust(await newIdentity(folder)),
+  newLock: (folder) async => line.trust(identity = await newIdentity(folder)),
   client: line,
 );
 
@@ -173,8 +193,7 @@ void startApart() {
           EngineApi(
             ApiClient(
               client: line,
-              nonce: () => ownEngine.nonce,
-              port: ownPort,
+              door: () => ownEngine.door,
               ready: () async => started,
             ),
           ),
@@ -184,20 +203,27 @@ void startApart() {
       child: app.DkBondAlertApp(
         startEngine: () => started = ownEngine.start(release: false),
         unlock: unlock,
+        startWords: startWords,
       ),
     ),
   );
 }
 
 /// Starts the app; the rehearsal on a computer puts its own way here.
-void Function() startApp = ownFolder.isEmpty ? app.main : startApart;
+void Function() startApp = () =>
+    ownFolder.isEmpty ? app.main(startWords) : startApart();
 
-/// The app from its first page to the Watchlist, as after a tap on its icon.
-Future<void> openWatchlist(WidgetTester tester) async {
+/// As after a tap on the icon.
+void startWhole({bool apart = false}) {
   final onError = FlutterError.onError;
-  final clock = Stopwatch()..start();
-  startApp();
+  apart ? startApart() : startApp();
   FlutterError.onError = onError;
+}
+
+/// The app from its first page to the Watchlist.
+Future<void> openWatchlist(WidgetTester tester, {bool apart = false}) async {
+  final clock = Stopwatch()..start();
+  startWhole(apart: apart);
   await until(tester, find.text('Watchlist'));
   debugPrint('JOURNEYS: first page after ${clock.elapsedMilliseconds} ms');
   await StateScope.containerOf(tester.element(find.text('Watchlist').last))
@@ -546,50 +572,195 @@ void savedAfterUpdate() {
   });
 }
 
-/// Part 7: the app lock with the real unlock window of Android. The journeys
-/// themselves run without a lock, so this part shows the lock alone; its
-/// fingers come from config/scripts/journeys.sh.
-void realLock() {
-  testWidgets('SEC-02 only the right finger opens the app lock', (
+/// Part 7: the whole app with the real id on a phone with a PIN. The fingers come
+/// from config/scripts/journeys.sh, which builds and installs this id only on an emulator.
+void realAppAsks() {
+  testWidgets(
+    'FEAT236 XC9 TC39 the real app opens only with the right finger',
+    (tester) async {
+      expect(startWords, ['com.dkbondtracker.app']);
+      final clock = Stopwatch()..start();
+      var asked = false;
+      // Every message goes on to the phone; the first question to Android is timed.
+      final phone = tester.binding.defaultBinaryMessenger;
+      addTearDown(() => phone.allMessagesHandler = null);
+      phone.allMessagesHandler = (channel, handler, message) {
+        if (!asked && channel.contains('.LocalAuthApi.authenticate')) {
+          asked = true;
+          debugPrint(
+            'JOURNEYS: lock question after ${clock.elapsedMilliseconds} ms',
+          );
+        }
+        return handler?.call(message) ?? phone.delegate.send(channel, message);
+      };
+      startWhole();
+      await until(tester, find.byType(LockPage));
+      debugPrint('JOURNEYS: lock page after ${clock.elapsedMilliseconds} ms');
+      expect(find.byType(LockPage), findsOne);
+      expect(find.byType(AppFrame), findsNothing);
+      expect(find.byType(Banner), findsNothing, reason: 'no mark');
+      debugPrint('JOURNEYS: the lock page is there');
+      await until(
+        tester,
+        find.byType(LockPage),
+        gone: true,
+        limit: const Duration(minutes: 5),
+      );
+      debugPrint('JOURNEYS: the real app is open');
+      expect(asked, isTrue, reason: 'Android was asked');
+      await until(tester, find.byType(AppFrame));
+      expect(find.byType(Banner), findsNothing, reason: 'no mark');
+    },
+  );
+}
+
+/// Part 11: the whole TEST app, first on a phone without a PIN and later with one.
+void testAppNeverAsks() {
+  testWidgets('FEAT236 XC9 TC39 the TEST app opens without PIN and finger', (
     tester,
   ) async {
+    expect(startWords, ['com.dkbondtracker.app.test']);
+    startWhole();
     final clock = Stopwatch()..start();
-    var times = 0;
-    // The sign of the real app, so the time to the question is the real one.
-    const sign = LockSign(appFolder);
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: AppLock(
-          unlock: (reason, {required tapped}) async {
-            debugPrint('JOURNEYS: Android asks for the finger');
-            if (times++ == 0) {
-              debugPrint(
-                'JOURNEYS: lock question after ${clock.elapsedMilliseconds} ms',
-              );
-            }
-            final open = await unlock(reason, tapped: tapped);
-            debugPrint('JOURNEYS: Android said $open');
-            return open;
-          },
-          mayOpen: sign.stands,
-          child: const Text('the private pages'),
-        ),
-      ),
-    );
-    expect(find.byType(LockPage), findsOne);
-    expect(find.text('the private pages'), findsNothing);
-    await until(
-      tester,
-      find.text('the private pages'),
-      limit: const Duration(minutes: 5),
-    );
-    expect(find.byType(LockPage), findsNothing);
+    while (clock.elapsed < const Duration(seconds: 10) ||
+        find.byType(AppFrame).evaluate().isEmpty) {
+      expect(find.byType(LockPage), findsNothing);
+      if (clock.elapsed > const Duration(seconds: 60)) fail('no first page');
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await see(tester, 'Watchlist');
+    expect(tester.widget<Banner>(find.byType(Banner)).message, 'TEST');
   });
 }
 
-Future<void> main() async {
+/// The page stands still until journeys.sh has taken its picture.
+Future<void> picture(WidgetTester tester, String name) async {
+  debugPrint('JOURNEYS: picture $name');
+  final clock = Stopwatch()..start();
+  while (clock.elapsed < const Duration(seconds: 15)) {
+    await rest(tester);
+  }
+}
+
+/// An answer of the engine as it comes over the encrypted line: its head, sign
+/// for sign, and its body, still packed. Both are kept for journeys.sh.
+Future<(String, List<int>)> ask(String path, {bool packed = true}) async {
+  final (:port, :nonce) = ownEngine.door!;
+  final socket = await SecureSocket.connect(
+    AppSettings.engineHost,
+    port,
+    context: SecurityContext(withTrustedRoots: false)
+      ..setTrustedCertificatesBytes(identity),
+  );
+  final wish = packed ? 'Accept-Encoding: gzip\r\n' : '';
+  socket.write(
+    'GET $path HTTP/1.1\r\nHost: ${AppSettings.engineHost}:$port\r\n'
+    'X-DKBT-Nonce: $nonce\r\n${wish}Connection: close\r\n\r\n',
+  );
+  final all = [for (final piece in await socket.toList()) ...piece];
+  socket.destroy();
+  final end = latin1.decode(all).indexOf('\r\n\r\n');
+  final head = latin1.decode(all.sublist(0, end));
+  final body = all.sublist(end + 4);
+  final plain = head.contains('Content-Encoding: gzip')
+      ? gzip.decode(body)
+      : body;
+  File('${data.path}/seen-answers.txt').writeAsStringSync(
+    '=== GET $path, ${packed ? 'with' : 'without'} Accept-Encoding: gzip\n'
+    '$head\n--- ${body.length} bytes came, ${plain.length} unpacked\n'
+    '${plain.length < 2000 ? utf8.decode(plain) : ''}\n',
+    mode: FileMode.append,
+  );
+  return (head, body);
+}
+
+Future<void> saveQuietly(String isin) async {
+  final (:port, :nonce) = ownEngine.door!;
+  final key = {'X-DKBT-Nonce': nonce};
+  final found = await line.get(
+    engineAddress(port, '/watch/lookup?isin=$isin'),
+    headers: key,
+  );
+  expect(found.statusCode, 200, reason: found.body);
+  final saved = await line.post(
+    engineAddress(port, '/bonds'),
+    headers: {
+      ...key,
+      'Content-Type': 'application/json',
+      'Idempotency-Key':
+          '00000000-0000-4000-8000-${'${many.indexOf(isin)}'.padLeft(12, '0')}',
+    },
+    body: jsonEncode({
+      'isin': isin,
+      'watchState': 'watching',
+      'expectedYieldPercent': 9.65,
+    }),
+  );
+  expect(saved.statusCode, 201, reason: saved.body);
+}
+
+const silent = 'NSE did not answer. Tap Sync again later.';
+
+/// Part 8: NSE gives no file. The engine asks it again after 30 and 60 seconds.
+void silentNse() {
+  testWidgets('a Sync without NSE says so', (tester) async {
+    websites(nse: 'silent');
+    await openWatchlist(tester, apart: true);
+    await saveBond(tester, fine);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await tapOn(tester, find.byIcon(Icons.sync));
+    await until(tester, find.text(silent), limit: const Duration(minutes: 5));
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await picture(tester, 'nse-silent');
+    final (_, body) = await ask('/sync', packed: false);
+    final told = jsonDecode(utf8.decode(body)) as Map<String, dynamic>;
+    expect(
+      (told['nseSilent'], told['nseReading'], told['latestTradingDay']),
+      (true, false, null),
+    );
+  });
+}
+
+/// Part 9: the next start, then a list that is long enough to be packed.
+void packedList() {
+  testWidgets('the silence of NSE is known after a start', (tester) async {
+    websites(nse: 'silent');
+    await openWatchlist(tester, apart: true);
+    await see(tester, silent);
+    await see(tester, 'EXAMPLE FINANCE LIMITED');
+    await picture(tester, 'nse-silent-after-a-new-start');
+
+    for (final isin in many) {
+      await saveQuietly(isin);
+    }
+    const list = '/bonds?view=watching&limit=1000';
+    final (head, body) = await ask(list);
+    final (plainHead, plain) = await ask(list, packed: false);
+    expect(head, startsWith('HTTP/1.1 200'));
+    expect(head, contains('Content-Encoding: gzip'));
+    expect(head, contains('Vary: Accept-Encoding'));
+    expect(head, contains('Content-Length: ${body.length}'));
+    expect(plainHead, isNot(contains('Content-Encoding')));
+    expect(plainHead, contains('Content-Length: ${plain.length}'));
+    expect(plain.length, greaterThan(8192));
+    expect(body.length, lessThan(plain.length));
+    expect(gzip.decode(body), plain);
+  });
+}
+
+/// Part 10: the page with the list of part 9.
+void longList() {
+  testWidgets('the app shows the packed list', (tester) async {
+    websites(nse: 'silent');
+    await openWatchlist(tester, apart: true);
+    await see(tester, 'All ${many.length + 1}');
+    await picture(tester, 'packed-list');
+    await reach(tester, find.text('EXAMPLE NUMBER 10 LIMITED'));
+  });
+}
+
+Future<void> main(List<String> words) async {
+  startWords = words;
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   WidgetController.hitTestWarningShouldBeFatal = true;
   final support = await appFolder();
@@ -609,14 +780,22 @@ Future<void> main() async {
     case '6':
       savedAfterUpdate();
     case '7':
-      realLock();
+      realAppAsks();
     case '8':
-      portfolioAndGoals();
+      silentNse();
     case '9':
-      killedByAndroid();
+      packedList();
     case '10':
-      afterKill();
+      longList();
     case '11':
+      testAppNeverAsks();
+    case '12':
+      portfolioAndGoals();
+    case '13':
+      killedByAndroid();
+    case '14':
+      afterKill();
+    case '15':
       boughtInTheOlderApp();
     default:
       test('no journey', () => fail('unknown part $part'));

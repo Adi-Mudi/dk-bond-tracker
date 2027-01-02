@@ -37,7 +37,7 @@ void main() {
         );
 
         final onError = FlutterError.onError;
-        app.main();
+        app.main(const ['com.dkbondtracker.app']);
         FlutterError.onError = onError;
         await tester.pump();
         await tester.pump();

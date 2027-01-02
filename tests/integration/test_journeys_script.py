@@ -1,12 +1,15 @@
 """The run on the emulator answers one message of Android, and a fault of our own app stays a fault."""
 
+import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
-SCRIPT = (Path(__file__).resolve().parents[2] / "config/scripts/journeys.sh").read_text(encoding="utf-8")
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = (ROOT / "config/scripts/journeys.sh").read_text(encoding="utf-8")
 LATE = "System UI isn't responding"
 BUTTONS = '<node text="Close app" bounds="[0,100][200,200]"/><node text="Wait" bounds="[0,300][200,400]"/>'
 
@@ -79,7 +82,7 @@ def ask(tmp_path, adb, call):
     """What the script does with a phone that acts like this small adb."""
     (tmp_path / "adb").write_text(f"#!/bin/sh\n{adb}\n", encoding="utf-8")
     (tmp_path / "adb").chmod(0o755)
-    code = f'set -euo pipefail; PATH="{tmp_path}:$PATH"; DKBT_DEVICE=one\n{function("within")}\n{call}'
+    code = f'set -euo pipefail; PATH="{tmp_path}:$PATH"; DKBT_DEVICE=one\n{function("where")}\n{function("within")}\n{call}'
     ran = subprocess.run(["bash", "-c", code], input="a\nb\n", capture_output=True, text=True, timeout=60, check=False)
     return ran.returncode, ran.stdout, ran.stderr
 
@@ -88,6 +91,8 @@ def test_a_phone_that_never_answers_ends_the_run_and_the_command_is_named(tmp_pa
     code, said, fault = ask(tmp_path, "exec sleep 30", "within 1 shell pidof x; echo went on")
     assert (code, said) == (124, "")
     assert "no answer in 1 seconds: adb shell pidof x" in fault
+    assert fault.count("no answer in") == 2, "a phone that is silent all over is asked only one thing more"
+    assert "the phone answers nothing at all" in fault
 
 
 def test_a_phone_that_answers_is_not_changed_by_the_limit(tmp_path):
@@ -105,3 +110,109 @@ def test_every_command_to_the_phone_has_the_limit():
 
 def test_the_test_app_comes_back_also_when_the_phone_was_silent_once():
     assert 'am force-stop "$APP" || code=1' in function("put_back")
+
+
+# an emulator whose installation stands still while every other question is answered, as in the runs 53186283222,
+# 53196500056 and 53203064113 of 2027-01-01: the next command of the workflow had its answer in less than a second
+STANDING = """echo "$*" >> "$(dirname "$0")/asked"
+case "$*" in
+  *" install "*) exec sleep 30;;
+  *getprop*) echo 1;;
+  *meminfo*) echo "MemAvailable: 1234 kB"; echo "/dev/vda 5.8G 5.7G 0.1G 99% /data";;
+  *"package installs"*) echo "Session 77: mCommitted=false";;
+  *logcat*) for n in $(seq 1 90); do echo "D/PackageManager: line $n"; done;;
+esac"""
+
+
+def whole_run(tmp_path, *more, adb=STANDING):
+    """The real script from its first line; only the clock is faster: each limit is one second."""
+    for name, words in {
+        "adb": adb,
+        "timeout": f'for last; do case "$last" in adb) break;; esac; shift; done; exec {shutil.which("timeout")} -k 1 1 "$@"',
+    }.items():
+        (tmp_path / name).write_text(f"#!/bin/bash\n{words}\n", encoding="utf-8")
+        (tmp_path / name).chmod(0o755)
+    (tmp_path / "app.apk").write_text("an app", encoding="utf-8")
+    path = f"{tmp_path}:{os.environ['PATH']}"
+    ran = subprocess.run(
+        ["bash", ROOT / "config/scripts/journeys.sh", tmp_path / "app.apk", *more],
+        env={**os.environ, "PATH": path, "DKBT_DEVICE": "emulator-1"},
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    return ran.returncode, ran.stderr, (tmp_path / "asked").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("more", [(), ("older", "older.apk")], ids=["the app", "the older app"])
+@pytest.mark.parametrize(
+    ("still", "step", "command"),
+    [
+        (" push ", "step 1 of 2, bringing", "adb push"),
+        (" install ", "step 2 of 2, installing", "adb shell pm install -r"),
+    ],
+)
+def test_an_installation_that_stands_still_names_its_step_and_where_the_phone_stands(
+    tmp_path, more, still, step, command
+):
+    code, fault, asked = whole_run(tmp_path, *more, adb=STANDING.replace(" install ", still, 1))
+    assert code == 124
+    assert f"gave no answer in 300 seconds: {command}" in fault
+    assert f"the app is not installed: {step}" in fault
+    for word in ("MemAvailable: 1234 kB", "99% /data", "Session 77", "PackageManager: line 90"):
+        assert word in fault, word
+    assert "PackageManager: line 30\n" not in fault, "only the last lines"
+    assert "nothing at all" not in fault, "only the installer stands still"
+    assert asked.count(still) == 1, "no silent second try"
+    assert asked.count(" install ") == (still == " install "), "nothing is installed from half a file"
+    assert asked.count("shell rm -f /data/local/tmp/journeys.apk") == 1, "the file does not stay"
+
+
+def put(tmp_path, adb):
+    adb = f'echo "$*" >> {tmp_path}/asked\n{adb}'
+    call = f"PHONE=(within 60); SLOW=(within 300)\n{function('put_app')}\nput_app my.apk; echo went on"
+    code, said, fault = ask(tmp_path, adb, call)
+    return code, said, fault, (tmp_path / "asked").read_text(encoding="utf-8").splitlines()
+
+
+def test_an_app_is_brought_installed_and_its_file_deleted(tmp_path):
+    code, said, _, asked = put(tmp_path, 'case "$*" in *" install "*) echo Success;; esac')
+    assert code == 0
+    assert said.endswith("went on\n")
+    assert asked == [
+        "-s one push my.apk /data/local/tmp/journeys.apk",
+        "-s one shell pm install -r /data/local/tmp/journeys.apk",
+        "-s one shell rm -f /data/local/tmp/journeys.apk",
+    ]
+
+
+@pytest.mark.parametrize("end", ["exit 1", "exit 0"])
+def test_an_app_that_android_refuses_ends_the_run(tmp_path, end):
+    code, said, fault, asked = put(tmp_path, f'case "$*" in *" install "*) echo "Failure [OLDER]"; {end};; esac')
+    assert code == 1
+    assert "went on" not in said
+    assert "Failure [OLDER]" in said + fault
+    assert "step 2 of 2" in fault
+    assert len(asked) == 3
+
+
+def test_every_installation_goes_these_two_steps():
+    rest = SCRIPT.replace(function("put_app"), "")
+    assert not re.search(r"(\}\"|within \d+|pm) install\b", rest)
+    assert re.findall(r"put_app \"\$(\w+)\"", rest) == ["APK", "OLDER", "APK", "APK", "real", "APK", "FINISHED", "KEPT", "APK"]
+
+
+def test_what_the_phone_says_never_gets_into_an_answer_and_takes_no_input(tmp_path):
+    adb = 'case "$*" in *pidof*) exec sleep 30;; *) cat; echo about the phone;; esac'
+    code, said, fault = ask(tmp_path, adb, 'x="$(within 1 shell pidof x)" || echo "code $? said $x"; cat')
+    assert (code, said) == (0, "code 124 said \na\nb\n")
+    assert "about the phone" in fault
+
+
+def test_on_the_phone_of_a_person_no_list_of_its_apps_is_shown(tmp_path):
+    adb = 'case "$*" in *" install "*) exec sleep 30;; *) echo "asked: $*";; esac'
+    _, _, fault = ask(tmp_path, adb, "KEPT=installed.apk; within 1 install x")
+    assert "meminfo" in fault
+    assert "logcat" not in fault and "dumpsys" not in fault

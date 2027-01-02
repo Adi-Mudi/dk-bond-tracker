@@ -3,6 +3,8 @@
 # tests copy large files: use the project disk, not /tmp, and stop after 10 minutes instead of waiting forever
 export TMPDIR := $(CURDIR)/apps/frontend/build/tmp
 APP_TEST := mkdir -p $(TMPDIR) && cd apps/frontend && timeout -k 5 600 flutter test --no-pub --exclude-tags pictures   # those run in .github/workflows/journey-tests.yml
+# the same rules in an app that is compiled as a release; `flutter test` only knows the debug app
+APP_RELEASE_TEST := bash config/scripts/release_tests.sh test/feat236_test_app_without_lock_test.dart
 VENV ?= $(CURDIR)/.venv
 PY := $(VENV)/bin/python -B
 export PYTHONDONTWRITEBYTECODE := 1
@@ -16,13 +18,15 @@ run:     ## run the engine on this computer
 test:    ## all tests: engine, repository, app; the full log stays in tmp/test-logs/
 	@bash config/scripts/with_log.sh engine $(PY) -m pytest -v tests apps/backend/tests
 	@bash config/scripts/with_log.sh app bash -c '$(APP_TEST) --reporter expanded'
+	@bash config/scripts/with_log.sh app-release $(APP_RELEASE_TEST)
 coverage: coverage-engine coverage-app coverage-check   ## at least 80% of the lines changed since feat are tested
 coverage-engine:   ## part 1: every engine test, with the list of tested lines; a test that waits 2 minutes shows where
 	mkdir -p tmp
 	COVERAGE_FILE=tmp/.coverage $(PY) -m pytest -q --durations=25 -o faulthandler_timeout=120 apps/backend/tests --cov=apps/backend/src --cov-report=json:tmp/engine-coverage.json --cov-report=
-coverage-app:   ## part 2: every app test, with the list of tested lines
+coverage-app:   ## part 2: every app test, with the list of tested lines, then the lock in an app compiled as a release
 	mkdir -p tmp
 	$(APP_TEST) --concurrency=$$(nproc) --coverage --coverage-path=../../tmp/app-coverage.info
+	$(APP_RELEASE_TEST)
 coverage-check:   ## part 3: reads both lists
 	$(PY) config/scripts/check_coverage.py $$(git merge-base origin/feat HEAD) tmp/engine-coverage.json tmp/app-coverage.info
 source-check:   ## ask the real websites: make source-check SOURCE=indiabondinfo (or all)
@@ -75,6 +79,7 @@ check:   ## records, locks, versions and folders
 	$(PY) config/scripts/check_records.py --rules
 	$(PY) config/scripts/check_product_audit.py --records
 	$(PY) config/scripts/check_closed_faults.py
+	$(PY) config/scripts/check_free_port.py
 	$(PY) docs/reviews/requirements/gen_glossary.py --check
 	$(PY) tools/records/record_text.py pages --check
 	$(PY) tools/records/check_formats.py

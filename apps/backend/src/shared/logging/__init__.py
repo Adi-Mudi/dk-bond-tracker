@@ -28,14 +28,18 @@ NEVER = {
     "password",
     "authorization",
 }
-# A mail address is tried only where a name begins, and ++ gives no letter back: a name of any length is found, and the
-# work grows only with the length of the text. (?=(…)) also finds a secret that begins inside another one.
-MASKS = (
-    re.compile(r"(?<![\w.+-])(?=([\w.+-]++@[\w-]++\.[\w.]+))"),
-    re.compile(r"(?=(\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|ya29\.[\w-]+|1//[\w-]+))"),
-)
+# A whole word, with the rest of the address if it is one, and of every address that hangs on it. Each letter is read
+# once (++ gives none back), so a name of any length is found and the work grows only with the length of the text.
+# Every sign from \x80 on counts as a letter, so the app (shell_log.dart) and the engine cut at the same places.
+WORDS = re.compile(r"[\w.+'\x80-\U0010ffff-]++(@[\w\x80-\U0010ffff-]++\.[\w.\x80-\U0010ffff-]++)*+", re.ASCII)
+# An ISIN, one of India also when it touches a number or a word, and the one key of Google. Our own ids (ULID) hold no I,
+# so they stay readable. (?=(…)) also finds one that begins inside another private value.
+KEYS = re.compile(r"(?=(\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b|IN[A-Z0-9]{9}[0-9]|1//[\w\x80-\U0010ffff-]+))", re.ASCII)
+# The other key of Google, with every dot in it. Not in KEYS: there each "ya29." would read the same letters again.
+TOKENS = re.compile(r"ya29\.[\w.\x80-\U0010ffff-]+", re.ASCII)
 SEVERITY = {"DEBUG": 5, "INFO": 9, "WARNING": 13, "ERROR": 17, "CRITICAL": 21}
-NUMBERS = re.compile(r"\d[\d,.]*\d")
+# The rest of a number that touches a hidden place, in front of it or behind it, goes too.
+NUMBERS = re.compile(r"(?<=\*\*\*)[\d,.]*\d|\d[\d,.]*(?:\d|(?=\*\*\*))")
 # The events in use, with the level and the fields of the design (errors-detail.json event_catalog). A test compares them.
 EVENTS = {
     "engine_started": ("INFO", {"appVersion", "buildType", "schemaVersion", "buildCommit", "buildTime"}),
@@ -54,6 +58,7 @@ EVENTS = {
     "source_drift": ("WARNING", {"source", "selector"}),
     "data_rejected": ("WARNING", {"source", "field", "rule"}),
     "job_failed": ("ERROR", {"jobId", "jobType", "attempt", "code", "excType", "stack"}),
+    "job_postponed": ("INFO", {"jobType"}),
     "job_timeout": ("WARNING", {"jobId", "jobType"}),
     "job_finished": ("INFO", {"jobId", "jobType", "durationMs", "counts"}),
 }
@@ -62,8 +67,11 @@ _log = logging.getLogger("engine")
 
 
 def private_places(text: str) -> list[tuple[int, int]]:
-    """Start and end of each ISIN, mail address and key, in the order of the text; they can lie over each other."""
-    return sorted(found.span(1) for mask in MASKS for found in mask.finditer(text))
+    """Start and end of each ISIN, mail address and key, in the order of the text; they can lie over each other.
+    All look at the text as it came: an address that is taken out first would leave a half of the key beside it."""
+    addresses = [word.span() for word in WORDS.finditer(text) if word[1]]
+    tokens = [token.span() for token in TOKENS.finditer(text)]
+    return sorted(addresses + tokens + [key.span(1) for key in KEYS.finditer(text)])
 
 
 def _hide(text: str) -> str:
@@ -135,10 +143,12 @@ def event(name: str, **fields: object) -> None:
 
 def error_fields(error: BaseException) -> dict[str, str]:
     """Class, message and call places of an error. The message can repeat what the owner typed, so its numbers are hidden too."""
+    # A foreign ISIN that touched a number stands alone only when the number is out, so the mask looks again.
+    text = _hide(NUMBERS.sub("#", _hide(str(error))))
     places = [f"{f.name} {Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)]
     return {
         "excType": type(error).__name__,
-        "stack": " < ".join([NUMBERS.sub("#", _hide(str(error))), *reversed(places)])[:STACK_CHARS],
+        "stack": " < ".join([text, *reversed(places)])[:STACK_CHARS],
     }
 
 

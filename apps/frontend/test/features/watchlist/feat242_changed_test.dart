@@ -1,12 +1,18 @@
 import 'package:app/core/theme/app_theme.dart';
+import 'package:app/core/utils/state.dart';
 import 'package:app/features/watchlist/domain/entities/bond_facts.dart';
 import 'package:app/features/watchlist/domain/entities/own_values.dart';
 import 'package:app/features/watchlist/domain/entities/rating_facts.dart';
 import 'package:app/features/watchlist/domain/entities/watched_bond.dart';
 import 'package:app/features/watchlist/domain/usecases/changed_values.dart';
 import 'package:app/features/watchlist/domain/usecases/needed_boxes.dart';
+import 'package:app/features/watchlist/domain/usecases/own_input.dart';
 import 'package:app/features/watchlist/domain/usecases/own_risk.dart';
+import 'package:app/features/watchlist/presentation/state/own_values.dart';
+import 'package:app/features/watchlist/presentation/widgets/bond_facts.dart';
+import 'package:app/features/watchlist/presentation/widgets/fact_box.dart';
 import 'package:app/features/watchlist/presentation/widgets/info_window.dart';
+import 'package:app/features/watchlist/presentation/widgets/risk_marks.dart';
 import 'package:app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,6 +71,12 @@ void main() {
         isChanged(fact, const BondFacts(isin: found), own),
         isFalse,
         reason: '${fact.name}: no website told it',
+      );
+      final same = OwnValues.none.put(fact, siteValue(fact, site));
+      expect(
+        isChanged(fact, site, same),
+        isFalse,
+        reason: '${fact.name}: same',
       );
     }
     var all = OwnValues.none;
@@ -150,6 +162,126 @@ void main() {
     expect(find.text('Website: nothing found'), findsOne);
     expect(colorOf(tester, 'Website: nothing found'), isNot(AppColor.warning));
     expect(count, findsNothing);
+  });
+
+  testWidgets('FEAT242 XC19 TC79 the same value as the website shows nothing', (
+    tester,
+  ) async {
+    tall(tester);
+    const told = {
+      'company': 'Example Finance Limited',
+      'rating': 'AA-',
+      'agency': 'care',
+      'unrated': false,
+      'faceValue': {'amountMinor': 10000000, 'currency': 'INR'},
+      'payoutCycle': 'monthly',
+      'listingStatus': 'listed',
+      'maturityDate': '2032-01-19',
+      'creditDay': 19,
+      'secured': true,
+    };
+    var reply = answer(found, known: false);
+    await openAddForm(tester, FakeEngine((_) async => ok(reply)));
+    Future<void> fetchNow() async {
+      await fetchIsin(tester, found);
+      await tester.pumpAndSettle();
+    }
+
+    await fetchNow();
+    final store = StateScope.containerOf(
+      tester.element(find.byType(BondFactsView)),
+    ).read(ownValuesProvider.notifier);
+    for (final fact in Fact.values) {
+      store.put(fact, siteValue(fact, site));
+    }
+    await tester.pumpAndSettle();
+    final lines = find.textContaining('You changed this. Website:');
+    expect(find.text('Website: nothing found'), findsNWidgets(10));
+    reply = {...answer(found), ...told};
+    await fetchNow();
+    expect(inBox('Coupon (%)', '9.50'), findsOne);
+    expect(find.text('Website: nothing found'), findsNothing);
+    expect(lines, findsNothing);
+    expect(useIt, findsNothing);
+    expect(count, findsNothing);
+    reply = {...reply, 'couponPercent': 9.55};
+    await fetchNow();
+    expect(find.text('You changed this. Website: 9.55'), findsOne);
+    expect(lines, findsOne);
+    expect(useIt, findsOne);
+  });
+
+  testWidgets('FEAT242 XC19 TC79 a saved value the website tells by now', (
+    tester,
+  ) async {
+    tall(tester);
+    final list = fourBonds()
+      ..stored = {
+        'b1': SavedBond(
+          id: 'b1',
+          version: '"v1"',
+          site: saved.site,
+          input: saved.input,
+          own: OwnValues.none.put(
+            Fact.coupon,
+            siteValue(Fact.coupon, saved.site),
+          ),
+        ),
+      };
+    await openLedger(tester, list);
+    await tapOn(tester, firstRow);
+    expect(find.textContaining('You typed this.'), findsNothing);
+    await tapOn(tester, dots);
+    await tapOn(tester, find.text('Edit target'));
+    expect(inBox('Coupon (%)', '9.10'), findsOne);
+    expect(find.textContaining('You changed '), findsNothing);
+    expect(useIt, findsNothing);
+  });
+
+  testWidgets('FEAT242 XC19 TC155 a company name in other capital letters', (
+    tester,
+  ) async {
+    tall(tester);
+    const told = 'GOVERNMENT OF INDIA';
+    await show(tester, {'company': told});
+    await typeOwn(tester, 'Company Name', 'Government of India');
+    expect(inBox('Company Name', 'Government of India'), findsOne);
+    expect(tester.widget<FactBox>(box('Company Name')).mark, isNull);
+    expect(useIt, findsNothing);
+    expect(count, findsNothing);
+    await typeOwn(tester, 'Company Name', 'Government of Kerala');
+    expect(inBox('Company Name', 'Government of Kerala'), findsOne);
+    expect(tester.widget<FactBox>(box('Company Name')).mark, BoxMark.notice);
+    expect(find.text('You changed this. Website: $told'), findsOne);
+    expect(useIt, findsOne);
+    expect(find.text('You changed 1 detail'), findsOne);
+  });
+
+  testWidgets('FEAT242 XC19 TC156 a saved name in other capital letters', (
+    tester,
+  ) async {
+    tall(tester);
+    final list = fourBonds()
+      ..stored = {
+        'b1': SavedBond(
+          id: 'b1',
+          version: '"v1"',
+          site: saved.site,
+          input: saved.input,
+          own: OwnValues.none.put(
+            Fact.company,
+            saved.site.company!.toUpperCase(),
+          ),
+        ),
+      };
+    await openLedger(tester, list);
+    await tapOn(tester, firstRow);
+    expect(find.textContaining('You typed this.'), findsNothing);
+    await tapOn(tester, dots);
+    await tapOn(tester, find.text('Edit target'));
+    expect(inBox('Company Name', saved.site.company!.toUpperCase()), findsOne);
+    expect(count, findsNothing);
+    expect(useIt, findsNothing);
   });
 
   testWidgets('FEAT242 XC19 TC80 a better own rating, also beside Unrated', (

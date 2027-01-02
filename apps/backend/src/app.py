@@ -1,5 +1,5 @@
 """Start of the engine in the order of design D8-3: settings, log, database (with the first start of FEAT-236), nonce,
-certificate, then the port."""
+certificate, then the port, and last the file that tells the app which port it is (ADR-0073)."""
 
 import json
 import os
@@ -7,6 +7,7 @@ import sys
 import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from errno import EDQUOT, ENOSPC
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -114,12 +115,11 @@ def build(settings: Settings, changelog: Path, transport: "web_client.BaseTransp
 
 def main(changelog: Path) -> int:
     """Runs the engine until it stops. DKBT_DATA_DIR/run/stopped then tells the app that a new start is safe,
-    and run/storage_full that the phone has too little free space for the upgrade."""
+    and run/storage_full that the phone has too little free space for the upgrade or the files of the start."""
     signs = ["stopped"]
     try:
         return run(changelog)
-    except StorageFull as e:
-        log.event("db_open_failed", excType=type(e).__name__)
+    except StorageFull:
         signs = ["storage_full", "stopped"]
         return 3
     finally:
@@ -128,6 +128,12 @@ def main(changelog: Path) -> int:
             (folder / "run").mkdir(mode=0o700, exist_ok=True)
             for sign in signs:  # empty files: a full phone still takes them
                 (folder / "run" / sign).touch(mode=0o600)
+
+
+def tell_full(error: BaseException) -> None:
+    """A phone without free space is told as that, whichever file it met first; every other error is left alone."""
+    if isinstance(error, StorageFull) or (isinstance(error, OSError) and error.errno in (ENOSPC, EDQUOT)):
+        raise StorageFull from error
 
 
 def run(changelog: Path) -> int:
@@ -140,12 +146,12 @@ def run(changelog: Path) -> int:
     log.start(settings.data_dir, settings.log_level)
     try:
         app = build(settings, changelog)
-    except StorageFull:
-        raise
-    except (migrate.MigrationError, OSError, *maintenance.START_ERRORS) as e:
+    except (StorageFull, migrate.MigrationError, OSError, *maintenance.START_ERRORS) as e:
         log.event("db_open_failed", excType=type(e).__name__)
+        tell_full(e)
         return 3
     from backend.src.shared.http.identity import read_identity
+    from backend.src.shared.http.nonce import write_port
     from backend.src.shared.http.unread import refused_by_the_server
     from backend.src.shared.web_server import create_server
 
@@ -158,6 +164,13 @@ def run(changelog: Path) -> int:
         server = create_server(app, refused_by_the_server, settings.port, Serving(), lock)
     except OSError:
         log.event("startup_failed", key="DKBT_PORT")
+        return 4
+    try:
+        write_port(settings.data_dir, server.effective_port)
+    except OSError as e:  # nobody would find this engine, so its port is closed again
+        server.give_up()
+        log.event("startup_failed", key="run/port", excType=type(e).__name__)
+        tell_full(e)
         return 4
     server.run()
     return 0
