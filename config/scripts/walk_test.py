@@ -161,6 +161,7 @@ def reach(words, exact=True, turns=25, touch=False):
     wide, high = size()
     before = None
     for turn in range(turns):
+        close_keyboard()  # a finger on the keyboard moves no page
         found = [one for one in find(words, exact) if one[5] or not touch]  # the title of a page is no button
         for node in found:
             if high * 0.14 < (node[2] + node[4]) // 2 < high * 0.80 or node[:5] == before:
@@ -201,7 +202,11 @@ def keyboard():
 def close_keyboard():
     if keyboard():
         adb("shell", "input keyevent BACK")
-        time.sleep(1)
+        for _ in range(20):
+            time.sleep(0.5)
+            if not keyboard():
+                return
+        stop("the keyboard of Android does not close")
 
 
 def field(above):
@@ -346,7 +351,8 @@ def choose_day(said):
     for _ in range(40):
         if day := find(said, exact=False):
             tap(day[0])
-            return press("OK")
+            press("OK")
+            return time.sleep(2)  # Android 16 brings the keyboard back for the box that was open before
         press("Previous month")
     return stop(f"no day {said}: {texts()}")
 
