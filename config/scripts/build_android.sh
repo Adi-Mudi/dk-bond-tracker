@@ -9,7 +9,8 @@
 #   the same app with the real id stands beside it as real-id.apk, only for the lock test on the emulator
 #   with DKBT_JOURNEYS_FOR=phone it is only built, with a data folder of its own for the journeys
 #   with DKBT_JOURNEYS_FOR=speed too, but with the speed test, as a profile build (DKBT_SPEED_BUILD=debug: a debug build)
-# DKBT_PROCESSORS: android-arm64,android-x64 (both, the usual way) or only one of them, for release, test and debug
+# DKBT_PROCESSORS: android-arm64,android-x64 (both, the usual way) or only one of them, for release, test and debug: which
+#   files stay. Gradle always builds both, because gradle.lockfile names the parts of both and has to stay as strict as it is
 # DKBT_SAVED_ANSWERS=1: release or test for the emulator, with the saved answers of the journeys in place of the websites. The
 #   files have names of their own, app-<processor>-release-saved.apk and app-<processor>-test-saved.apk; no release takes them
 set -euo pipefail
@@ -76,12 +77,13 @@ case "$MODE" in release) APP=real; KIND=release;; test) APP=trial; KIND=release;
 apk() {
   local processor
   rm -f "$APKS"/app-*-"$WORD".apk
-  flutter build apk "${PUB[@]}" --flavor "$APP" "--$KIND" --target-platform "$PROCESSORS" --split-per-abi "${NUMBER[@]}" || return 1
+  flutter build apk "${PUB[@]}" --flavor "$APP" "--$KIND" --target-platform android-arm64,android-x64 --split-per-abi "${NUMBER[@]}" || return 1
   # the word of the flavour goes out of the name: app-release.yml, make_notice.py and security.sh know the real app by the old one
   for processor in arm64-v8a x86_64; do
-    if [ "$processor" = x86_64 ]; then [[ "$PROCESSORS" == *android-x64* ]] || continue; else [[ "$PROCESSORS" == *android-arm64* ]] || continue; fi
     mv "$APKS/app-$processor-$APP-$KIND.apk" "$APKS/app-$processor-$WORD.apk" || return 1
   done
+  [[ "$PROCESSORS" == *android-arm64* ]] || rm "$APKS/app-arm64-v8a-$WORD.apk"
+  [[ "$PROCESSORS" == *android-x64* ]] || rm "$APKS/app-x86_64-$WORD.apk"
   [ "$(sha256sum pubspec.lock)" = "$LOCKED" ] || { echo "the build changed pubspec.lock: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1; }
   if [ "$KIND" = release ] && grep -q integration_test android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java; then
     echo "a test package is in the release: do not use this build"; rm -rf build/app/outputs/flutter-apk; exit 1
