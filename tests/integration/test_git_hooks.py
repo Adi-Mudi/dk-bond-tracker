@@ -19,12 +19,15 @@ class Hooks(unittest.TestCase):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.top = Path(d.name) / "repo"
-        for part in ("tools/versioning", "tools/git-hooks", ".agents/guards"):
+        for part in ("tools/versioning", "tools/git-hooks", "tools/records", ".agents/guards"):
             shutil.copytree(ROOT / part, self.top / part, ignore=shutil.ignore_patterns("__pycache__", "check_locks.py"))
+        (self.top / "config/scripts").mkdir(parents=True)   # pre-push asks it about the issues; here GitHub never answers
+        for name in ("issue_number.py", "check_change.py"):
+            shutil.copy(ROOT / "config/scripts" / name, self.top / "config/scripts")
         # nothing of this computer's own git settings, and nothing a running hook hands over
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GH_", "GITHUB_TOKEN"))}
         self.env |= {"HOME": d.name, "GIT_CONFIG_NOSYSTEM": "1"}
-        self.git("init", "-q", "-b", "work")
+        self.git("init", "-q", "-b", "773-work")
         self.git("config", "user.name", "t")
         self.git("config", "user.email", "t@example.invalid")
         self.write("1.0.0+first-record-written", 0)
@@ -44,7 +47,7 @@ class Hooks(unittest.TestCase):
     def write(self, version, body):
         (self.top / "record.json").write_text(json.dumps({**rv.split(version), "body": body}), encoding="utf-8")
 
-    def commit(self, version, body, subject="docs: change the record", *more):
+    def commit(self, version, body, subject="docs: change the record (#773)", *more):
         self.write(version, body)
         self.git("add", ".")
         return self.git("commit", "-qm", subject, *more, ok=False)
@@ -80,10 +83,10 @@ class Hooks(unittest.TestCase):
     def test_ai_guard_reads_a_merge_commit(self):
         """Kimi S8C4: a merge commit that adds its own file is checked too (the pipeline's 'diff BASE' run)"""
         base = self.git("rev-parse", "HEAD")[1].strip()
-        self.git("checkout", "-qb", "side")
+        self.git("checkout", "-qb", "773-side")
         self.git("commit", "-q", "--no-verify", "--allow-empty", "-m", "docs: side")
         self.git("checkout", "-q", "-")
-        self.git("merge", "-q", "--no-ff", "--no-commit", "side")
+        self.git("merge", "-q", "--no-ff", "--no-commit", "773-side")
         (self.top / ("planted" + ".j" + "ks")).write_text("k", encoding="utf-8")   # a key file name, carried only by the merge
         self.git("add", ".")
         self.git("commit", "-q", "--no-verify", "-m", "docs: merge side")
@@ -99,11 +102,11 @@ class Hooks(unittest.TestCase):
         self.write("1.0.1-dev.1+first-change-made", 2)
         self.git("add", ".")
         self.write("1.0.1-dev.2+second-change-made", 2)   # right, but not in the commit
-        self.assertEqual(self.git("commit", "-qm", "docs: change the record", ok=False)[0], 1)
+        self.assertEqual(self.git("commit", "-qm", "docs: change the record (#773)", ok=False)[0], 1)
 
     def test_subject_too_long_or_without_type_is_stopped(self):
-        self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 2, "docs: " + "x" * 70)[0], 1)
-        self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 2, "changed the record a little")[0], 1)
+        self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 2, "docs: " + "x" * 70 + " (#773)")[0], 1)
+        self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 2, "changed the record a little (#773)")[0], 1)
 
     def test_first_change_must_raise_too(self):
         self.write("2.0.0+other-record-written", 0)
@@ -123,10 +126,10 @@ class Hooks(unittest.TestCase):
     def test_push_looks_at_every_commit(self):
         self.git("init", "-q", "--bare", "../remote.git")
         self.git("remote", "add", "there", "../remote.git")
-        self.git("push", "-q", "there", "work")
-        self.assertEqual(self.commit("1.0.1-dev.1+first-change-made", 2, "docs: change it", "--no-verify")[0], 0)
+        self.git("push", "-q", "there", "773-work")
+        self.assertEqual(self.commit("1.0.1-dev.1+first-change-made", 2, "docs: change it (#773)", "--no-verify")[0], 0)
         self.assertEqual(self.commit("1.0.1-dev.2+second-change-made", 3)[0], 1)   # the older mistake is still named
-        self.assertEqual(self.git("push", "-q", "there", "work", ok=False)[0], 1)
+        self.assertEqual(self.git("push", "-q", "there", "773-work", ok=False)[0], 1)
 
 
 if __name__ == "__main__":

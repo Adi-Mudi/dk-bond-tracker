@@ -1,0 +1,182 @@
+{
+ "guard": "G-017",
+ "covers": [
+  "AGENTS.md Q1 (the Developer 2027-01-02, #773)"
+ ],
+ "cases": [
+  {
+   "name": "a work tree without a number, no branch",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add --detach ../audit-three origin/feat"
+   },
+   "expect_text": "the folder",
+   "sha256": "a1d70b4db4fb04ec559a3f43c51780670628baa047d44e187e7c6e37f13af0a5"
+  },
+  {
+   "name": "folder without a number, branch with one",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add -b 773-lock ../lock origin/feat"
+   },
+   "expect_text": "the folder",
+   "sha256": "8fe4bcce0d7f270fff15a749e33dbac4a5a5bfae857ab322ab660b0bda11a0c0"
+  },
+  {
+   "name": "branch without a number, folder with one",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add -b lock ../773-lock origin/feat"
+   },
+   "expect_text": "the branch",
+   "sha256": "6eaa0e8c51b0661453d3ff48808e6628ddeb650e817a1dca10d8cbc2533ec78a"
+  },
+  {
+   "name": "the option and the name of the branch in one word",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add -Block ../773-lock"
+   },
+   "expect_text": "the branch",
+   "sha256": "2734b340a2f3cc2e4f2682f9519f03995a9b050fa811ea6001c602f6336129d7"
+  },
+  {
+   "name": "joined short options",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add -fb lock ../773-lock"
+   },
+   "expect_text": "the branch",
+   "sha256": "c7ba8b11e1dcde4ae839b48b18b0196a36fa8d5eebc42a432199c79f76d19b64"
+  },
+  {
+   "name": "the folder of an old branch",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add tmp/wt/facts feat-022-worked-out-facts"
+   },
+   "expect_text": "the folder",
+   "sha256": "690f2885f2aed0cc7c27b79fb474cc773c00d68aabd4eb8636ac19a429abae5a"
+  },
+  {
+   "name": "a feature number is no issue number",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add tmp/wt/feat-240 origin/feat"
+   },
+   "expect_text": "the folder",
+   "sha256": "1f3a8d06b0a77b17fb164fc4a5cfc32c513ce2214768d169c39c343ff1faade5"
+  },
+  {
+   "name": "only a folder above holds the number",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add tmp/wt/773-lock/tmp/copy"
+   },
+   "expect_text": "the folder",
+   "sha256": "2e4ea2d691bf932fb95b0b2c8c27bd51a64d749708c3ea61e40a80903092e581"
+  },
+  {
+   "name": "git in another folder, after a cd",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "cd tmp && git -C /srv/x worktree add wt/rules"
+   },
+   "expect_text": "the folder",
+   "sha256": "c9ef418d5240db8acad6486498b7cccd1a27f82e36388cc8493c41c53a90d42b"
+  },
+  {
+   "name": "in a loop",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "for n in a b; do git worktree add ../$n; done"
+   },
+   "expect_text": "the folder",
+   "sha256": "db98dded6ef6814d55b4339b523837cb0f2677dfa7a70efc47fa6c8e50f9d35e"
+  },
+  {
+   "name": "inside another shell",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "bash -c 'git worktree add ../rules'"
+   },
+   "expect_text": "the folder",
+   "sha256": "435c1666cdabd5f7a2c2039985e10af429b3cb3bc90cd8a4420fd1927d644161"
+  },
+  {
+   "name": "a reason is no folder",
+   "kind": "fail",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add --lock --reason 773-x ../rules"
+   },
+   "expect_text": "the folder",
+   "sha256": "81afa9ca1569001456433949b13ed95b80c3a15b24de050aa949d32b2bff7470"
+  },
+  {
+   "name": "folder and new branch with the number",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add -b 773-issue-number-lock tmp/wt/773-issue-number-lock origin/feat"
+   },
+   "sha256": "f42a950fb769c077dcf380f4fd658cbc97cf920fcbba3058877bfe58bce525b1"
+  },
+  {
+   "name": "no branch, the folder holds the number",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add --detach ../773-audit/ origin/feat"
+   },
+   "sha256": "72af739a472dc785fd3187348424bd5c9b3489130d7ec861c814a90c9c5bc54c"
+  },
+  {
+   "name": "an old branch keeps its name in a numbered folder",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add \"$TOP/tmp/wt/773-facts\" feat-022-worked-out-facts"
+   },
+   "sha256": "47c053efbaf5dd528b5c7804f2679d829e909a287608b7e6daa96e2e3d261f79"
+  },
+  {
+   "name": "a free branch",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "git worktree add -B dev ../773-dev"
+   },
+   "sha256": "22c6430b5150b475ec6c856dc9aa363eb557d1e756c55df4ce3679f5f206aedb"
+  },
+  {
+   "name": "the other commands of a work tree",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "git worktree list && git worktree prune && git worktree remove ../audit-two"
+   },
+   "sha256": "7285bb7d203dde42fbc66a86c5162347e320d5cc7eb67b12772fe896fd5ecc4b"
+  },
+  {
+   "name": "words about it",
+   "kind": "pass",
+   "event": {
+    "kind": "command",
+    "command": "git commit -m \"docs: explain git worktree add rules (#773)\""
+   },
+   "sha256": "0079ea4566d498acc5e839821a3560ad8beaac9831c576bfdb2ff0fc07cd0ad5"
+  }
+ ]
+}
