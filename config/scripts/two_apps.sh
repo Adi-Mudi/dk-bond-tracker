@@ -119,7 +119,7 @@ save() {   # save <app>: its own bond; Save itself puts the cursor into the empt
   until_there "$1" box focus >/dev/null
   phone input text 9.65; without_keyboard
   down_to "$1" "Save to Watchlist"
-  until_there "$1" says "All 1" >/dev/null   # the count of the Watchlist: the form names the company too
+  until_there "$1" says "All, 1 bond" >/dev/null   # the count of the Watchlist: the form names the company too
 }
 begin() {   # begin <app>: a start from the icon, with its process and its port
   front "$1"; tap "$1" says Watchlist
@@ -131,7 +131,7 @@ begin() {   # begin <app>: a start from the icon, with its process and its port
 other() { if [ "$1" = "$TEST" ]; then echo "$REAL"; else echo "$TEST"; fi; }
 only_own() {   # only_own <app>: in front it shows its own bond and never the one of the other app
   front "$1"
-  until_there "$1" says "All 1" >/dev/null
+  until_there "$1" says "All, 1 bond" >/dev/null
   until_there "$1" holds "${COMPANY[$1]}" >/dev/null
   if part_of "$1" "$(shown_page)" holds "${COMPANY[$(other "$1")]}" >/dev/null; then mixed "$1 shows the bond of the other app"; fi
 }
