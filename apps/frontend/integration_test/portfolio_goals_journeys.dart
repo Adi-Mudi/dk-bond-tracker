@@ -177,6 +177,29 @@ Future<void> openDue(WidgetTester tester) async {
   await until(tester, find.textContaining('Edit Payment · '));
 }
 
+/// Opens a payout of next year that is still to come, from Payout Details.
+Future<void> openScheduled(WidgetTester tester) async {
+  final chip = find.textContaining(RegExp('^Scheduled ')).first;
+  await until(tester, chip);
+  await Scrollable.ensureVisible(tester.element(chip), alignment: 0.5);
+  await rest(tester);
+  final table = find
+      .byWidgetPredicate(
+        (one) => one is Scrollable && one.axisDirection == AxisDirection.right,
+      )
+      .last;
+  // The names of the bonds stay on top of the first columns.
+  final box = tester.getRect(table);
+  for (var turn = 0; turn < 30; turn++) {
+    final at = tester.getCenter(chip).dx;
+    if (at > box.left + 230 && at < box.right - 30) break;
+    await tester.drag(table, Offset(at > box.center.dx ? -60 : 60, 0));
+    await rest(tester);
+  }
+  await tester.tap(chip);
+  await until(tester, find.textContaining('Expected payout · '));
+}
+
 /// Part 8: after the parts before, one bond at Grip is on the Watchlist.
 void portfolioAndGoals() {
   testWidgets('FEAT060 TC19 a goal is made in the whole app', (tester) async {
@@ -264,6 +287,49 @@ void portfolioAndGoals() {
     expect(tester.takeException(), isNull);
     await turn(tester, wide: false);
     await see(tester, 'Cashflow Matrix');
+  });
+
+  testWidgets('FEAT098 TC97 a month to come always opens with both choices', (
+    tester,
+  ) async {
+    const got = 'I already got this payment';
+    const ended = 'The bond ended early';
+    final amount = typing('Amount you see in bank');
+    await openWatchlist(tester);
+    await openTab(tester, 'Portfolio');
+    await tapText(tester, 'Payout Details');
+    final year = DateTime.now().year;
+    await tapText(tester, 'CY $year');
+    await tapOn(tester, find.text('CY ${year + 1}').last);
+    for (final choice in [got, ended]) {
+      for (final way in ['Cancel', 'cross', 'Back']) {
+        await openScheduled(tester);
+        expect(find.text(got), findsOne, reason: 'before $choice, $way');
+        expect(find.text(ended), findsOne, reason: 'before $choice, $way');
+        await tapText(tester, choice);
+        await see(tester, choice == got ? 'PAYMENT' : 'EARLY EXIT');
+        if (choice == got) {
+          expect(textIn(tester, amount), way == 'Back' ? '650' : '');
+          await type(tester, amount, '650');
+          FocusManager.instance.primaryFocus?.unfocus();
+          await rest(tester);
+        }
+        switch (way) {
+          case 'Cancel':
+            await tapText(tester, 'Cancel');
+          case 'cross':
+            await tapOn(tester, find.byTooltip('Close'));
+          default:
+            await back(tester);
+        }
+        await until(tester, find.text('Save payment'), gone: true);
+      }
+    }
+    await openScheduled(tester);
+    expect(find.text(got), findsOne);
+    expect(find.text(ended), findsOne);
+    await tapOn(tester, find.byTooltip('Close'));
+    await until(tester, find.text(got), gone: true);
   });
 
   testWidgets('FEAT088 TC59 the eye hides every amount of the Portfolio', (
