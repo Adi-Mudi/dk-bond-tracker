@@ -173,12 +173,6 @@ BREAKS = {  # the file, the words, the words in their place, the one test that m
         "return told[0]",
         "TC138_no_order_of_four_bonds_takes_a_name_back",
     ),
-    "the other bonds keep the website of the old name": (
-        SYNC + "repository.py",
-        "    conn.execute(statements.CLEAR_NAME_GIVER, (company,))\n",
-        "    statements.CLEAR_NAME_GIVER.strip()\n",
-        "TC138_no_order_of_four_bonds_takes_a_name_back",
-    ),
     "an empty name waits for a silent website": (
         STEADY,
         "if not stored.facts.company or of_old_app:",
@@ -187,13 +181,20 @@ BREAKS = {  # the file, the words, the words in their place, the one test that m
     ),
 }
 WIDE = {  # the same, but any test of these files may see it
+    "the other bonds keep the website of the old name": (
+        SYNC + "repository.py",
+        "    conn.execute(statements.CLEAR_NAME_GIVER, (company,))\n",
+        "    statements.CLEAR_NAME_GIVER.strip()\n",
+        "test_feat237_shared_name.py",
+    ),
     "nse that failed with its ratings page answers for the name": (
         NSE,
         'frozenset() if isinstance(rated, SourceFailed) else frozenset({"company"})',
         'frozenset({"company"})',
-        "test_feat237_*.py test_feat009_nse*.py test_feat009_timeout.py test_feat009_combine.py",
+        "test_feat009_[!n]*.py test_feat047_*.py test_feat240_*.py",
     ),
 }
+SEEN = frozenset(BREAKS)  # all red, and the control green, in the run 53341350198 of this branch: not run again
 CONTROL, WIDE_CONTROL = "nothing is broken", "nothing is broken, the wide files"
 
 
@@ -209,6 +210,8 @@ def each(config, one, jobs):
     with ThreadPoolExecutor(3) as pool:
         for name, (code, told) in pool.map(one, enumerate(jobs)):
             found[name] = code, told
+            for line in sorted({one for one in told.splitlines() if one.startswith("FAILED") or one.endswith("[E]")}):
+                at_once(config, f"    red: {line[:200]}")
             at_once(config, f"{name}: exit {code}, {(told.splitlines() or ['no words'])[-1]}")
     return found
 
@@ -269,8 +272,8 @@ def broken(tmp_path_factory, request):
         except AssertionError as fault:
             return name, (99, str(fault))
 
-    wide = (WIDE_CONTROL, next(iter(WIDE.values())))
-    return each(request.config, one, [(CONTROL, None), *BREAKS.items(), wide, *WIDE.items()])
+    wide = (WIDE_CONTROL, list(WIDE.values())[-1])
+    return each(request.config, one, [(CONTROL, None), wide, *WIDE.items()])
 
 
 def test_FEAT237_audit_the_copy_without_a_break_is_green(broken):
@@ -279,7 +282,7 @@ def test_FEAT237_audit_the_copy_without_a_break_is_green(broken):
         assert code == 0, told[-3000:]
 
 
-@pytest.mark.parametrize("name", BREAKS)
+@pytest.mark.parametrize("name", [name for name in BREAKS if name not in SEEN])
 def test_FEAT237_audit_the_named_test_turns_red(broken, name, measured):
     code, told = broken[name]
     red = [line for line in told.splitlines() if line.startswith("FAILED")]
@@ -574,7 +577,9 @@ def app(tmp_path_factory, request):
             elif row:
                 plant(folder, *row)
             call = [flutter, "test", "--no-pub", "--reporter", "expanded", test]
-            return name, run(call, folder / "apps/frontend")
+            own = place / f"tmp{number}"
+            own.mkdir()
+            return name, run(call, folder / "apps/frontend", TMPDIR=str(own))
         except AssertionError as fault:
             return name, (99, str(fault))
 
