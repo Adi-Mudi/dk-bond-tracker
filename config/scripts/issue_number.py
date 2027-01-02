@@ -12,6 +12,7 @@ exit 0: good; 3: refused; anything else: the check itself is broken. Texts of co
 is run or printed. git shows no rename of a branch to a hook and no revert or cherry-pick to commit-msg; the push sees them.
 """
 
+import functools
 import json
 import os
 import re
@@ -41,6 +42,7 @@ OF_BRANCH = "tools/git-hooks"
 # The fixed folder stands in a second file beside .git/config, named at its end: git takes the last value, so the line that
 # an old "make setup" writes into .git/config changes nothing.
 FIXED = "hooks-lock.config"
+MATRIX = "docs/planning/traceability-matrix.json"
 
 
 class NoAnswer(Exception):
@@ -164,11 +166,21 @@ def ask(number, change):
 class Issues:
     """Asks GitHub for each number once, and for none any more after the first question without an answer."""
 
-    def __init__(self):
+    def __init__(self, tips=()):
+        """tips: the commits that go out. A row that is new in them counts like one of the fixed folder."""
         sys.path.insert(0, str(TOP / "config/scripts"))
         import check_change
 
         self.change, self.known, self.silent = check_change, {}, False
+        here = check_change.matrix_rows
+        check_change.matrix_rows = functools.cache(lambda: here().union(*(self.rows_at(one) for one in tips)))
+
+    def rows_at(self, tip):
+        """An old branch has no matrix, and a broken one is the matter of other checks: then there are no more rows."""
+        try:
+            return {line.split(",")[0] for line in self.change.rt.text_at(tip, MATRIX).splitlines()[1:]}
+        except (OSError, ValueError, LookupError):
+            return set()
 
     def gaps(self, number):
         """(there is such a number, what is wrong with it as the issue of new work)"""
@@ -205,7 +217,7 @@ def new_commits(remote, here, there):
 def push(remote, lines):
     rows = [row for row in map(str.split, lines) if len(row) == 4 and set(row[1]) != {"0"}]
     rows = [row for row in rows if row[2].startswith("refs/heads/")]
-    out, asked, issues = [], set(), Issues()
+    out, asked, issues = [], set(), Issues([row[1] for row in rows])
     commits = {}
     for row in rows:
         name = row[2].removeprefix("refs/heads/")
