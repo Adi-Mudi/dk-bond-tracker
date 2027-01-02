@@ -3,6 +3,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "apps")]
 
@@ -108,6 +110,19 @@ def test_goal_problems():
         == 'the start date "soon" is not a date'
     )
     assert rules.goal_problem({**g, "start_date": None}, "Home", None, "2030-01-01") == "the dates are missing"
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "why"),
+    [
+        ("2000-01-31", "2060-12-01", None),  # 732 months, the first and the last one counted
+        ("1999-12-31", "2060-12-01", "it has more than 732 months"),
+        ("1990-01-01", "2060-12-31", "it has more than 732 months"),
+    ],
+)
+def test_an_old_goal_has_at_most_as_many_months_as_a_new_one(start, end, why):
+    goal = {"monthly_amount": 5000, "start_date": start, "target_end_date": end}
+    assert rules.goal_problem(goal, "Home", start, end) == why
 
 
 def test_each_b1_refusal_keeps_its_own_reason():

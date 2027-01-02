@@ -17,7 +17,7 @@ GOAL, GOAL_PAGE, BOND, PAYMENT, MATRIX = (
     CONTRACTS / "schemas" / f"{name}.json"
     for name in ("goal", "goal-detail", "bond-detail", "payment", "portfolio-matrix")
 )
-MONTHS = (goal_rules.LAST_YEAR - goal_rules.FIRST_YEAR + 1) * 12
+MONTHS = goal_rules.MOST_MONTHS
 CYCLES = (service.LAST_YEAR - service.FIRST_YEAR + 1) * 12
 OF_A_BOND, OF_A_ROW = "/properties", "/properties/rows/items/properties"
 OF_A_CELL = f"{OF_A_ROW}/cells/items/properties"

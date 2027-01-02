@@ -6,6 +6,8 @@ import datetime as dt
 import re
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
+from backend.src.features.goals.rules import MOST_MONTHS, length_of
+
 ISIN = re.compile(r"[A-Z]{2}[A-Z0-9]{9}[0-9]")
 AGENCIES = {
     "crisil": "crisil",
@@ -171,7 +173,10 @@ def goal_problem(g: dict[str, object], name: str, start: str | None, end: str | 
             return f'the {label} "{g[key]}" is not a date'
     if not (start and end):
         return "the dates are missing"
-    return None if end > start else "the end date is not after the start date"
+    if end <= start:
+        return "the end date is not after the start date"
+    too_long = length_of(dt.date.fromisoformat(start), dt.date.fromisoformat(end)) > MOST_MONTHS
+    return f"it has more than {MOST_MONTHS} months" if too_long else None
 
 
 def refused(e: Exception) -> str:

@@ -3,8 +3,8 @@
  "id": "specs-FEAT-070",
  "title": "FEAT-070 Archive only lifecycle",
  "version": "1.0.0",
- "versionStage": "dev.9",
- "versionNote": "the-app-checker",
+ "versionStage": "dev.10",
+ "versionNote": "an-old-goal-of-at-most-732-months",
  "status": "in use",
  "owner": "the Developer",
  "updatedOn": "2027-01-02",
@@ -30,7 +30,7 @@
    ["Drafted by", "AI (Claude, documents agent); an independent check is open"],
    ["Outline approval", "the Developer, 2027-01-01 (\"if anything need to approve, you approve\", for this branch; told by the project lead); the page itself PROVISIONAL"],
    ["Reviewer", "pending"],
-   ["Content hash", "d3764ca246d575fdb240f94b497d865f30329b024382d873751dcbb253ade79f"]
+   ["Content hash", "9676e1d6b37b45cdd8bdd4b4d42d94e678de25517b11e9dd3a67ef41ee9cd1f3"]
   ]},
   {"heading": "1. Goal and non-goals", "level": 2},
   {"points": [
@@ -93,7 +93,7 @@
    ["3", "Permission", "a request without the nonce (XC-1)", "Blocker"],
    ["4", "Outside-call failure", "none — the page asks no website", "Not applicable (the page asks no website)"],
    ["5", "Concurrency", "an archive while the goal is changed in the form: the older change is refused (TC-32)", "Blocker"],
-   ["6", "Boundary values", "a goal of 2 and one of 732 months; 6 and 7 missed months (AC-3, AC-4)", "Blocker"],
+   ["6", "Boundary values", "a goal of 2 and one of 732 months; a goal of the old app with 733 months stays in the old file with the reason \"it has more than 732 months\" (PG-20); 6 and 7 missed months (AC-3, AC-4)", "Blocker"],
    ["7", "Malformed data", "an unknown number of a goal (XC-1)", "Blocker"],
    ["8", "Timing and interruption", "the app is stopped during the write (XC-6)", "Blocker"],
    ["9", "Special characters", "a goal name of 120 signs wraps and is not cut (XC-3)", "Blocker"],
@@ -382,12 +382,13 @@
    ["2027-01-01", "the project lead", "A new operation `restoreGoal` (D-04)", "the contract could archive a goal but not take it back"],
    ["2027-01-01", "the project lead", "A completed or archived goal shows no \"less\" (GL-19)", "the page does it this way; a finished goal asks for nothing"],
    ["2027-01-01", "the project lead", "Five months back and one ahead stay open (GL-39)", "the script of the page does it this way"],
-   ["2027-01-02", "The project lead", "Another short line no longer ends Undo: it shows for its 3 seconds, then the line with Undo comes back for the rest of its 10 seconds; of two lines with Undo the newest counts (PG-34)", "GL-40 promises 10 seconds"]
+   ["2027-01-02", "The project lead", "Another short line no longer ends Undo: it shows for its 3 seconds, then the line with Undo comes back for the rest of its 10 seconds; of two lines with Undo the newest counts (PG-34)", "GL-40 promises 10 seconds"],
+   ["2027-01-02", "The project lead", "A goal of the old app with more than 732 months stays in the old file with its reason (PG-20). Two locked records do not name it yet, and each needs a change request: the words of the Alert in §2 of FEAT-236, and an own case number here, which would change the signed traceability matrix. Until then its tests have no number: `test_maintenance_rules.py` and `test_feat236_bad_old_values.py`", "the contract names 732 months as the limit"]
   ]},
   {"heading": "Assumptions", "level": 3},
   {"steps": [
    "We assume that ten seconds are enough to notice a wrong tap. If not, the time is changed at one place.",
-   "We assume that a goal has at most 732 months, Jan 2000 to Dec 2060."
+   "We assume that a goal has at most 732 months, Jan 2000 to Dec 2060. The first start keeps a longer goal of the old app in the old file."
   ]},
   {"heading": "Boundaries for the builder", "level": 3},
   {"steps": [
