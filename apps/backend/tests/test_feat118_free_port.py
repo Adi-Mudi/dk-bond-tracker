@@ -39,12 +39,13 @@ def given_by_the_app(folder):
 class Started:
     """An engine in its own process, started and asked as the app does it."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, build_type="release"):
         folder.mkdir(exist_ok=True)
         self.trust = identity_help.give(folder)
         around = {name: value for name, value in os.environ.items() if not name.startswith("DKBT_")}
         self.process = subprocess.Popen(  # noqa: S603 - our own start file
-            [sys.executable, "-B", str(ROOT / "apps/backend/run_dev.py")], env=around | given_by_the_app(folder)
+            [sys.executable, "-B", str(ROOT / "apps/backend/run_dev.py")],
+            env=around | given_by_the_app(folder) | {"DKBT_BUILD": build_type},
         )
         until = time.monotonic() + 30
         while not (folder / "run/port").exists():
@@ -70,8 +71,8 @@ class Started:
 def start():
     running = []
 
-    def one(folder):
-        running.append(Started(folder))
+    def one(folder, build_type="release"):
+        running.append(Started(folder, build_type))
         return running[-1]
 
     yield one
@@ -176,6 +177,32 @@ def test_FEAT118_XC9_TC42_nobody_is_in_the_way_and_still_no_port_is_a_fixed_one(
         engine.stop()
         (tmp_path / "run/port").unlink()  # as the app does before each start
     assert len(set(ports)) > 1, ports
+
+
+@pytest.mark.parametrize("build_type", ["release", "debug"])
+def test_FEAT118_XC9_TC42_the_told_port_is_the_one_that_the_system_gave_out(not_served, monkeypatch, build_type):
+    """The engine asks for port 0 and nothing else, in both kinds of build, whatever other names with a port say."""
+    asked, known = [], ("DKBT_PORT", "DKBT_SECRETS_PORT")
+    bind, look = socket.socket.bind, type(os.environ).__getitem__
+
+    def watched(self, address):
+        bind(self, address)
+        if self.family == socket.AF_INET:
+            asked.append((address[1], self.getsockname()[1]))
+
+    def lying(self, name):
+        return "41234" if "PORT" in name and name not in known else look(self, name)
+
+    monkeypatch.setenv("DKBT_BUILD", build_type)
+    monkeypatch.setattr(socket.socket, "bind", watched)
+    monkeypatch.setattr(type(os.environ), "__getitem__", lying)
+    assert main(CHANGELOG) == 0
+    assert asked == [(0, int((not_served / "run/port").read_text(encoding="ascii")))]
+
+
+@pytest.mark.parametrize("build_type", ["release", "debug"])
+def test_FEAT118_XC9_TC42_both_kinds_of_build_answer_on_the_told_port(tmp_path, start, build_type):
+    assert start(tmp_path, build_type).health() == 200
 
 
 @pytest.mark.parametrize(
