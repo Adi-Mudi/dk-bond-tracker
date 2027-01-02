@@ -226,6 +226,107 @@ void main() {
     await expectLater(e.start(release: true), because(storageFull));
   });
 
+  for (final ended in [true, false]) {
+    test(
+      'FEAT236 XC12 TC90 a full phone is told as full, also when the fault of '
+      'the certificate comes after the ${ended ? 'engine' : 'app'} has given '
+      'up',
+      () async {
+        final late = Completer<void>();
+        leave('stopped'); // only so that the folder is there
+        Link('${dir.path}/run/space').createSync('/dev/full');
+        final e = engine(
+          run: () async => ended ? leave('stopped') : null,
+          newLock: () async {
+            await late.future;
+            throw PlatformException(code: 'identity');
+          },
+          limit: const Duration(milliseconds: 300),
+        );
+        await expectLater(e.start(release: true), because(storageFull));
+        late.complete();
+      },
+    );
+  }
+
+  test(
+    'FEAT236 XC12 TC90 the look for space asks for as much as the folder and '
+    'the files of a start take',
+    () async {
+      leave('written');
+      Link('${dir.path}/run/space').createSync(file('written').path);
+      final e = engine(
+        run: () async => leave('stopped'),
+        newLock: () => Completer<void>().future,
+      );
+      await expectLater(e.start(release: true), because('stopped'));
+      expect(file('written').lengthSync(), greaterThanOrEqualTo(4 * 4096));
+    },
+  );
+
+  /// What a start that ended must leave: no trust and no key.
+  void nothingIsLeft(List<Object> trusted) {
+    expect(trusted, isEmpty);
+    expect(file('identity').existsSync(), isFalse);
+    expect(
+      Directory('${dir.path}/run').listSync().whereType<Directory>(),
+      isEmpty,
+    );
+  }
+
+  test('FEAT236 XC12 TC91 a certificate that comes after the engine could not '
+      'start is trusted by nobody and leaves no key', () async {
+    final late = Completer<void>();
+    final trusted = <Object>[];
+    final e = engine(
+      run: () async => throw StateError('no engine'),
+      newLock: () => late.future,
+      trust: trusted.add,
+    );
+    await expectLater(e.start(release: true), because('not_started'));
+    late.complete();
+    await pumpEventQueue();
+    nothingIsLeft(trusted);
+  });
+
+  for (final waits in [true, false]) {
+    test('FEAT236 XC12 TC91 an engine that fails after it got its certificate '
+        'leaves no key, ${waits ? 'while' : 'also when'} the app '
+        '${waits ? 'waits' : 'has given up'}', () async {
+      final fails = Completer<void>();
+      final e = engine(
+        run: () => fails.future,
+        newLock: () async {},
+        limit: Duration(milliseconds: waits ? 2000 : 100),
+      );
+      final ends = expectLater(
+        e.start(release: true),
+        because(waits ? 'not_started' : 'no_answer'),
+      );
+      if (!waits) await ends;
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(file('identity').existsSync(), isTrue);
+      fails.completeError(StateError('no engine'));
+      await ends;
+      await pumpEventQueue();
+      nothingIsLeft(const []);
+    });
+  }
+
+  test(
+    'FEAT236 XC12 TC91 an engine that stops in the moment of its certificate '
+    'leaves no key',
+    () async {
+      final e = engine(
+        run: () async {},
+        newLock: () async {},
+        trust: (_) => leave('stopped'),
+      );
+      await expectLater(e.start(release: true), because('stopped'));
+      nothingIsLeft(const []);
+    },
+  );
+
   /// As the real one: it takes the certificate or the sign, whichever is there.
   Future<void> likeTheEngine() async {
     Timer.periodic(const Duration(milliseconds: 5), (timer) {
@@ -272,6 +373,32 @@ void main() {
       expect(locks, 2);
     });
   }
+
+  test('FEAT236 XC12 TC92 no certificate, and an engine that loads longer than '
+      'the app waits: the first Try again makes a new one', () async {
+    var runs = 0, locks = 0;
+    final loaded = Completer<void>(), made = Completer<void>();
+    final e = engine(
+      run: () async {
+        runs++;
+        unawaited(loaded.future.then((_) => likeTheEngine()));
+      },
+      newLock: () async {
+        if (++locks == 1) throw PlatformException(code: 'identity');
+        await made.future;
+      },
+      limit: const Duration(milliseconds: 300),
+    );
+    await expectLater(e.start(release: true), because('no_certificate'));
+    final again = e.start(release: true);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    loaded.complete(); // the old sign would end the engine now
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    made.complete();
+    expect(await again, '1.0.0');
+    expect(await e.start(release: true), '1.0.0');
+    expect((runs, locks), (1, 2), reason: 'never two engines at a time');
+  });
 
   test('FEAT236 XC12 TC87 an engine that did not start is forgotten', () async {
     var works = false;

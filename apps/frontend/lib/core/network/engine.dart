@@ -43,7 +43,7 @@ class Engine {
   final Duration poll;
   final Duration limit;
   http.EngineDoor? _door;
-  _Start _start = _Start();
+  _Start _start = _Start()..failed = true; // nothing runs yet
 
   /// The port and the key of the running engine; only the API client asks for them.
   /// Null: no engine has told its port yet.
@@ -74,9 +74,16 @@ class Engine {
   /// Completes with the contract version when the engine is ready.
   ///
   /// It can be called again after [EngineNotReady]. A second engine is started
-  /// only when the first one has stopped; a slow one is waited for again.
+  /// only when the first one has stopped; a slow one is waited for again, and gets
+  /// another certificate when there was none.
   Future<String> start({required bool release}) async {
-    if (_start.running && !_stopped.existsSync()) return _wait(_start);
+    if (!_isOver(_start)) {
+      if (_start.noLock) {
+        if (_noIdentity.existsSync()) _noIdentity.deleteSync();
+        unawaited(_makeLock(_start));
+      }
+      return _wait(_start);
+    }
     for (final old in [
       _portFile,
       _keyFile,
@@ -89,7 +96,7 @@ class Engine {
     }
     _forgetOldFolders();
     _door = null;
-    final own = _start = _Start()..running = true;
+    final own = _start = _Start();
     // Side by side: the engine loads its parts as long as the phone needs for it.
     unawaited(_makeLock(own));
     unawaited(
@@ -97,12 +104,22 @@ class Engine {
         'DKBT_DATA_DIR': dataDir.path,
         'DKBT_BUILD': release ? 'release' : 'debug',
       }).onError((_, _) {
-        own
-          ..failed = true
-          ..running = false;
+        own.failed = true;
+        _leaveNoKey(own);
       }),
     );
     return _wait(own);
+  }
+
+  /// The one place that decides whether a start is over: another one runs, the
+  /// engine could not start, or it has stopped. Then nothing is trusted for it.
+  bool _isOver(_Start own) =>
+      !identical(own, _start) || own.failed || _stopped.existsSync();
+
+  /// The engine deletes its key when it stops; this is for one that came after
+  /// that, or for an engine that never ran.
+  void _leaveNoKey(_Start own) {
+    if (identical(own, _start) && _isOver(own)) _delete(_identity);
   }
 
   /// The engine waits for its certificate, or for the sign that there is none.
@@ -112,19 +129,19 @@ class Engine {
   /// the finished file to its engine, in one step with the trust. A late one
   /// belongs to nobody and is deleted.
   Future<void> _makeLock(_Start own) async {
-    bool isLate() => !identical(own, _start) || _stopped.existsSync();
+    own.noLock = own.full = false;
     final folder = Directory(
       '${dataDir.path}/run/$_ofOneStart${DateTime.now().microsecondsSinceEpoch}',
     );
     try {
       final certificate = await newLock(folder);
-      if (isLate()) return;
+      if (_isOver(own)) return;
       trust(certificate);
       File('${folder.path}/run/identity').renameSync(_identity.path);
       own.trusted = true;
     } on Object {
       own.noLock = true;
-      if (isLate()) return;
+      if (_isOver(own)) return;
       own.full = _isFull(); // before the folder goes and leaves a little space
       try {
         _noIdentity.createSync(recursive: true);
@@ -132,6 +149,7 @@ class Engine {
         // Without the sign the engine ends after its own waiting time.
       }
     } finally {
+      _leaveNoKey(own);
       _delete(folder);
     }
   }
@@ -147,24 +165,24 @@ class Engine {
         .forEach(_delete);
   }
 
-  void _delete(Directory folder) {
+  void _delete(FileSystemEntity one) {
     try {
-      if (folder.existsSync()) folder.deleteSync(recursive: true);
+      if (one.existsSync()) one.deleteSync(recursive: true);
     } on FileSystemException {
-      // The phone writes there at this moment; its late answer deletes it.
+      // The phone or the engine works on it at this moment, and deletes it then.
     }
   }
 
   static const _ofOneStart = 'start-';
 
-  /// Whether the phone has no place for a small file in the folder of the start:
+  /// Whether the phone has no place for what a certificate takes:
   /// Android tells only that the certificate was not written, not why.
   bool _isFull() {
     final small = File('${dataDir.path}/run/space');
     try {
       small
         ..createSync(recursive: true)
-        ..writeAsBytesSync(List.filled(4096, 0), flush: true);
+        ..writeAsBytesSync(List.filled(_asked, 0), flush: true);
       return false;
     } on FileSystemException catch (e) {
       return const [_noSpace, _overQuota].contains(e.osError?.errorCode);
@@ -177,6 +195,9 @@ class Engine {
     }
   }
 
+  /// Two folders and a file, each in a block of 4096 bytes, and one to spare.
+  static const _asked = 4 * 4096;
+
   /// ENOSPC and EDQUOT of Android and Linux.
   static const _noSpace = 28;
   static const _overQuota = 122;
@@ -185,7 +206,7 @@ class Engine {
     final clock = Stopwatch()..start();
     var next = Duration.zero;
     while (clock.elapsed < limit) {
-      if (own.failed || _stopped.existsSync()) break;
+      if (_isOver(own)) break;
       if (own.trusted && door != null && clock.elapsed >= next) {
         final version = await _health();
         if (version != null) return version;
@@ -193,8 +214,9 @@ class Engine {
       }
       await Future<void>.delayed(look);
     }
+    // Without a certificate the phone may be full, and its fault can come later.
     throw EngineNotReady(
-      _full.existsSync() || own.full
+      _full.existsSync() || own.full || (!own.trusted && _isFull())
           ? storageFull
           : own.noLock
           ? 'no_certificate'
@@ -227,7 +249,6 @@ class Engine {
 
 /// What one start has met so far. A late answer changes only its own start.
 class _Start {
-  bool running = false;
   bool failed = false;
   bool trusted = false;
   bool noLock = false;

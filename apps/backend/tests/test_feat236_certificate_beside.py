@@ -115,3 +115,20 @@ def test_FEAT236_XC12_TC82_a_fault_while_the_file_is_written_leaves_no_half_file
     kotlin = "apps/frontend/android/app/src/main/kotlin/com/dkbondtracker/app/EngineIdentity.kt"
     code = (ROOT / kotlin).read_text(encoding="utf-8").split("fun write", 1)[1].split("private fun", 1)[0]
     assert re.search(r"Os\.open\(beside\.path.*\)\n\s*try \{\n(?:.*\n)+?\s*\} finally \{\n\s*beside\.delete\(\)", code)
+
+
+def test_FEAT236_XC12_TC91_a_certificate_that_comes_after_the_last_look_leaves_no_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("DKBT_DATA_DIR", str(tmp_path))
+    file = tmp_path / "run/identity"
+
+    def last_look(folder):
+        file.write_text("the key of the app", encoding="ascii")
+        raise FileNotFoundError
+
+    monkeypatch.setattr(identity, "wait_for_identity", lambda folder: None)
+    monkeypatch.setattr(identity, "read_identity", last_look)
+    try:
+        assert main(CHANGELOG) == 4
+    finally:
+        log.stop()
+    assert ((tmp_path / "run/stopped").exists(), file.exists()) == (True, False)

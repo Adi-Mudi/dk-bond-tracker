@@ -117,6 +117,7 @@ def main(changelog: Path) -> int:
             (folder / "run").mkdir(mode=0o700, exist_ok=True)
             for sign in signs:  # empty files: a full phone still takes them
                 (folder / "run" / sign).touch(mode=0o600)
+            (folder / "run/identity").unlink(missing_ok=True)  # the key of an engine that ended before it read it
 
 
 def tell_full(error: BaseException) -> None:
