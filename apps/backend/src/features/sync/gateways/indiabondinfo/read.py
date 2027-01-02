@@ -24,6 +24,11 @@ from backend.src.features.sync.rules import (
 )
 from backend.src.shared.texts import text
 
+HELD_BY = {  # the facts of each page that only this page holds and that nobody else may take back without it
+    "instrument": {"secured", "payment_rank", "no_end_date", "maturity_on"},
+    "coupon": {"can_end_early", "call_days"},
+}
+
 
 def isins_in(found: object, name: str) -> Iterator[object]:
     if isinstance(found, Mapping):
@@ -160,5 +165,5 @@ def read(pages: Pages, subject: Subject, config: SourceConfig) -> SourceFacts:
         ended_ratings=ended_ratings,
         earlier_ratings=read_earlier(pages, config),
         unrated={"unrated": True, "rated": False}.get((text(pick(pages, config, "rated")) or "").lower()),
-        partly=pages["instrument"] is None,
+        unread=frozenset(name for page, names in HELD_BY.items() if pages[page] is None for name in names),
     )

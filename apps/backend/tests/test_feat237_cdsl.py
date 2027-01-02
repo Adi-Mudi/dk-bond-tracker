@@ -24,7 +24,7 @@ def website(change=lambda file, page: page):
 
 def test_FEAT237_all_facts_of_a_bond_are_read():
     facts, _ = ask(NAME, BOND, website())
-    assert facts.company == "RURAL ELECTRIFICATION CORPORATION LIMITED"
+    assert facts.company == "REC LIMITED", "the short page names the company, also beside the details page"
     assert (facts.coupon_percent, facts.payout_cycle, facts.series) == (Decimal("8.82"), "annual", "114")
     assert (facts.start_on, facts.maturity_on) == (dt.date(2013, 4, 12), dt.date(2023, 4, 12))
     assert (facts.face_value_minor, facts.secured, facts.listing_status) == (100_000_000, False, "listed")
@@ -58,7 +58,7 @@ def test_FEAT237_pages_without_any_known_label_are_layout_changed():
     assert failed.value.kind == "layout_changed"
 
 
-@pytest.mark.parametrize("field", ["coupon", "maturity_on", "company", "cycle", "security", "listing"])
+@pytest.mark.parametrize("field", ["coupon", "maturity_on", "summary_address", "cycle", "security", "listing"])
 def test_FEAT237_a_renamed_label_is_named(field):
     label = engine(NAME).config.field(field)
     with pytest.raises(SourceFailed) as failed:

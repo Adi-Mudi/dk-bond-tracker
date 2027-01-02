@@ -75,6 +75,10 @@ DATE_FORMS = (
 
 
 class SourceFailed(Exception):
+    """`answered`: the facts whose own page did answer, though the website failed as a whole (FEAT-237 XC-18 (8))."""
+
+    answered: frozenset[str] = frozenset()
+
     def __init__(self, kind: FailureKind, field: str = "", retry_after: int = 0) -> None:
         super().__init__(f"{kind}: {field}" if field else kind)
         self.kind = kind
@@ -117,7 +121,7 @@ class NewsItem:
 
 @dataclass(frozen=True)
 class SourceFacts:
-    """`partly`: the page with the warnings could not be read, so this website takes no warning back (FEAT-237 XC-18)."""
+    """`unread`: the facts whose page could not be read, so this website is silent for them (FEAT-237 XC-18 (9))."""
 
     source: str
     isin: str | None = None
@@ -148,7 +152,7 @@ class SourceFacts:
     earlier_ratings: tuple[Rating, ...] = ()
     unrated: bool | None = None
     news: tuple[NewsItem, ...] = ()
-    partly: bool = False
+    unread: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
