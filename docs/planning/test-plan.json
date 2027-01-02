@@ -2,11 +2,12 @@
  "$schema": "tools/records/document.schema.json",
  "id": "planning-test-plan",
  "title": "Test Plan — DK Bond Tracker",
- "version": "1.0.0",
- "versionNote": "speed-measured-on-the-phone",
+ "version": "1.0.1",
+ "versionStage": "dev.1",
+ "versionNote": "three-builds",
  "status": "in use",
  "owner": "Claude (tech lead)",
- "updatedOn": "2026-12-31",
+ "updatedOn": "2027-01-02",
  "blocks": [
   {"heading": "Test Plan — DK Bond Tracker", "level": 1},
   {"columns": ["", ""], "rows": [
@@ -332,7 +333,7 @@
   {"columns": ["Environment", "What runs there", "Owner"], "rows": [
    ["Developer computer", "L1, L3, L4 with the engine started locally", "the Developer"],
    ["CI (GitHub Actions, Ubuntu)", "L1 to L4. Today the workflows in `.github/workflows/` run the Python tests, the layer guard, contract lint, database migration and the version and structure checks. The Flutter tests, Schemathesis, the ZAP scan and the emulator definition are **added as workflow files with the first code** (R-01), so every environment can be rebuilt from git", "the Developer"],
-   ["Staging app on the reference phone", "L5, L6. It is the same release-signed APK with made-up data at full volume; only the app id (`.staging`) and the label differ (deployment design, parity). **Not built yet** (HO-DEP-01)", "the Developer"],
+   ["Staging app (the TEST app) on the reference phone", "L5, L6. It is the same code, made like the release, with made-up data at full volume; only the id (`com.dkbondtracker.app.test`), the name, the icon mark, the ribbon, the missing lock and the signing key differ (ADR-0072, ADR-0074). `check_built_app.py --pair` compares it with the real app. A test key of its own and a test track of Google Play are not used: the app is not in the store", "the Developer"],
    ["Emulators", "the oldest supported Android (HO-NFR-01)", "the Developer"]
   ]},
   {"points": [
@@ -412,5 +413,6 @@
    "The approved plan becomes part of the requirements baseline at the handoff (step 4.3).",
    "The plan is reviewed before every release, and when scope, risks or quality targets change. Expected changes: FE-S-18, OD-OBS-1 and SEC-P7 (backup tests)."
   ]}
- ]
+ ],
+ "versionStage": "dev.1"
 }

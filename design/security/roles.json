@@ -2,8 +2,8 @@
  "id": "dk-bond-tracker-roles",
  "title": "Role × permission matrix",
  "version": "1.0.3",
- "versionStage": "dev.1",
- "versionNote": "test-app-without-pin",
+ "versionStage": "dev.2",
+ "versionNote": "three-builds",
  "owner": "Claude (tech lead)",
  "updatedOn": "2027-01-02",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -77,10 +77,10 @@
   {
    "permission": "open the app without the lock",
    "owner": "no: the real app asks for the finger, face or screen lock (SEC-02)",
-   "app_shell": "only when Android says that its id is exactly com.dkbondtracker.app.test, the TEST app; no build option and no other app can say it",
+   "app_shell": "only when Android says that its id is exactly com.dkbondtracker.app.test, the TEST app, or com.dkbondtracker.app.dev, the DEV app that is only for tests; no build option and no other app can say it",
    "engine": "no",
    "ci": "the lock test opens the real id only with the right finger of its emulator",
-   "developer": "in the TEST app (ADR-0072)"
+   "developer": "in the TEST app and the DEV app (ADR-0072, ADR-0074)"
   }
  ],
  "note": "No user accounts or admin roles exist (auth-outline: one person, one phone, one app)."

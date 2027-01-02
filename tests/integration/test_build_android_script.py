@@ -14,11 +14,17 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "config/scripts"
 OUT = "apps/frontend/build/app/outputs/flutter-apk"
-APK = 'mkdir -p build/app/outputs/flutter-apk; echo "$*" >> calls; echo app > build/app/outputs/flutter-apk/'
-FLUTTER = f"""case "$*" in
+# It names its files as Flutter 3.47.9 does: app-<processor>-<flavour>-<kind>.apk, and it needs a flavour when Gradle has some.
+FLUTTER = """case "$*" in
   *--version*) echo '"frameworkVersion": "1.2.3"';;
-  "build apk"*--split-per-abi*) {APK}app-arm64-v8a-release.apk;;
-  "build apk"*) {APK}app-debug.apk;;
+  "build apk"*)
+    echo "$*" >> calls; out=build/app/outputs/flutter-apk; mkdir -p "$out"
+    flavour=""; if [[ "$*" =~ --flavor\\ ([a-z]+) ]]; then flavour="${BASH_REMATCH[1]}-"; fi
+    if grep -q productFlavors android/app/build.gradle.kts; then [ -n "$flavour" ] || exit 1; else [ -z "$flavour" ] || exit 1; fi
+    kind=debug; [[ "$*" != *--release* ]] || kind=release; [[ "$*" != *--profile* ]] || kind=profile
+    if [[ "$*" == *--split-per-abi* ]]; then
+      for one in arm64-v8a x86_64; do echo "$flavour$kind" > "$out/app-$one-$flavour$kind.apk"; done
+    else echo "$flavour$kind" > "$out/app-$flavour$kind.apk"; fi;;
 esac"""
 
 
@@ -45,9 +51,17 @@ def source(tmp_path):
     program(tmp_path / "bin/dart", "exit 0")
     program(tmp_path / "java/bin/java", "echo 'openjdk version \"21.0.1\"' >&2")
     program(app / "build/build_python_3.13.1/python/bin/python3", "exit 0")
-    plugins = app / "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java"
+    plugins = (
+        app
+        / "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java"
+    )
     plugins.parent.mkdir(parents=True)
     plugins.touch()
+    (app / "android/app/build.gradle.kts").write_text(
+        "productFlavors {}\n", encoding="utf-8"
+    )
+    (app / "lib").mkdir()
+    (app / "lib/main.dart").write_text("// the app\n", encoding="utf-8")
     (app / ".flutter-version").write_text("1.2.3", encoding="utf-8")
     (app / "pubspec.yaml").write_text("version: 1.0.0+1\n", encoding="utf-8")
     (app / "pubspec.lock").touch()
@@ -56,10 +70,22 @@ def source(tmp_path):
     cache = tmp_path / "cache"
     cache.mkdir()
     (cache / "python").write_text("x", encoding="utf-8")
-    (root / "apps/backend/python-android.sha256").write_text(f"{hashlib.sha256(b'x').hexdigest()}  python\n", encoding="utf-8")
+    (root / "apps/backend/python-android.sha256").write_text(
+        f"{hashlib.sha256(b'x').hexdigest()}  python\n", encoding="utf-8"
+    )
     subprocess.run(["git", "init", "-q", str(root)], check=True)
-    who = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
-    subprocess.run(["git", "-C", str(root), *who, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+    who = [
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@example.invalid",
+        "-c",
+        "core.hooksPath=/dev/null",
+    ]
+    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+    subprocess.run(
+        ["git", "-C", str(root), *who, "commit", "-q", "-m", "x"], check=True
+    )
     return root
 
 
@@ -73,32 +99,51 @@ def build(source, *words, **more):
         **more,
     }
     script = str(source / "config/scripts/build_android.sh")
-    return subprocess.run(["bash", script, *words], env=env, capture_output=True, text=True, timeout=60, check=False)
+    return subprocess.run(
+        ["bash", script, *words],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
 
 
 def look(source, answer):
     """check_built_app.py of today's source: it writes down what it was asked and gives this answer."""
     (source / "config/scripts/check_built_app.py").write_text(
-        f"import sys\nprint('LOOKED', *sys.argv[1:])\nsys.exit({answer})\n", encoding="utf-8"
+        f"import sys\nprint('LOOKED', *sys.argv[1:])\nsys.exit({answer})\n",
+        encoding="utf-8",
     )
 
 
 def journeys(source, code):
-    (source / "config/scripts/journeys.sh").write_text(f"ls {OUT.removeprefix('apps/frontend/')}\nexit {code}\n", encoding="utf-8")
+    (source / "config/scripts/journeys.sh").write_text(
+        f"ls {OUT.removeprefix('apps/frontend/')}\nexit {code}\n", encoding="utf-8"
+    )
 
 
 def test_FEAT236_XC9_TC44_the_older_app_is_built_without_the_look_of_today(source):
     """update_test.sh puts today's script into the older source, which has no check_built_app.py. The test with PIN and finger
     comes after this build, so it never ran."""
+    (source / "apps/frontend/android/app/build.gradle.kts").write_text(
+        "// no flavour yet\n", encoding="utf-8"
+    )
     engine = source / "engine-older"
     engine.mkdir()
     (engine / "main.py").touch()
-    done = build(source, "journeys", str(engine), DKBT_JOURNEYS_FOR="phone", DKBT_JOURNEYS_PROCESSOR="android-x64")
+    done = build(
+        source,
+        "journeys",
+        str(engine),
+        DKBT_JOURNEYS_FOR="phone",
+        DKBT_JOURNEYS_PROCESSOR="android-x64",
+    )
     assert done.returncode == 0, done.stdout + done.stderr
     assert (source / OUT / "app-debug.apk").is_file()
 
 
-@pytest.mark.parametrize("words", [["journeys"], ["release"]])
+@pytest.mark.parametrize("words", [["journeys"], ["release"], ["test"], ["debug"]])
 def test_FEAT236_XC9_TC44_our_own_app_is_always_looked_at(source, words):
     look(source, 0)
     done = build(source, *words, DKBT_JOURNEYS_FOR="phone")
@@ -125,6 +170,84 @@ def test_FEAT236_XC9_TC45_after_green_journeys_it_waits_for_the_finger_test(sour
     assert build(source, "journeys", DKBT_DEVICE="emulator-5554").returncode == 0
     real = source / OUT / "real-id.apk"
     assert real.is_file()
-    asked = ["bash", str(SCRIPTS / "update_test.sh"), str(ROOT), str(source / OUT / "app-debug.apk")]
-    assert subprocess.run(asked, capture_output=True, timeout=60, check=False).returncode == 1
+    asked = [
+        "bash",
+        str(SCRIPTS / "update_test.sh"),
+        str(ROOT),
+        str(source / OUT / "app-debug.apk"),
+    ]
+    assert (
+        subprocess.run(asked, capture_output=True, timeout=60, check=False).returncode
+        == 1
+    )
     assert not real.exists()
+
+
+@pytest.mark.parametrize(
+    "mode, made",
+    [
+        ("release", "real-release"),
+        ("test", "trial-release"),
+        ("debug", "dev-debug"),
+        ("journeys", "trial-debug"),
+    ],
+)
+def test_FEAT236_XC10_TC51_each_word_builds_its_app_and_changes_no_code(
+    source, mode, made
+):
+    """The files of the real app keep their names: app-release.yml, sign_app.sh and make_notice.py know them by these."""
+    look(source, 0)
+    done = build(source, mode, DKBT_JOURNEYS_FOR="phone")
+    assert done.returncode == 0, done.stdout + done.stderr
+    names = (
+        ["app-debug.apk"]
+        if mode == "journeys"
+        else [f"app-arm64-v8a-{mode}.apk", f"app-x86_64-{mode}.apk"]
+    )
+    files = {
+        one.name: one.read_text(encoding="utf-8").strip()
+        for one in (source / OUT).glob("*.apk")
+    }
+    assert files == dict.fromkeys(names, made)
+    calls = (source / "apps/frontend/calls").read_text(encoding="utf-8").splitlines()
+    assert len(calls) == 1 and f"--flavor {made.partition('-')[0]} " in calls[0]
+    changed = subprocess.run(
+        ["git", "-C", str(source), "status", "--porcelain", "--untracked-files=no"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert not [
+        line
+        for line in changed.stdout.splitlines()
+        if "/lib/" in line or "/android/" in line
+    ]
+
+
+def test_FEAT236_XC10_TC51_the_real_app_and_the_test_app_stand_side_by_side(source):
+    look(source, 0)
+    for mode in ("release", "test"):
+        assert build(source, mode).returncode == 0
+    assert sorted(one.name for one in (source / OUT).glob("app-arm64-v8a-*.apk")) == [
+        "app-arm64-v8a-release.apk",
+        "app-arm64-v8a-test.apk",
+    ]
+    assert len(list((source / OUT).glob("app-*-release.apk"))) == 2, (
+        "the release never takes a TEST app with it"
+    )
+
+
+def test_FEAT236_XC9_TC44_on_the_emulator_the_real_id_stands_beside_the_test_app(
+    source,
+):
+    look(source, 0)
+    journeys(source, 0)
+    assert build(source, "journeys", DKBT_DEVICE="emulator-5554").returncode == 0
+    files = {
+        one.name: one.read_text(encoding="utf-8").strip()
+        for one in (source / OUT).glob("*.apk")
+    }
+    assert files == {"real-id.apk": "real-debug", "app-debug.apk": "trial-debug"}
+    assert build(source, "journeys", DKBT_DEVICE="a-phone").returncode == 1, (
+        "never for the phone of a person"
+    )

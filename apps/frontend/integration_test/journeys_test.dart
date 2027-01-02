@@ -553,6 +553,7 @@ void realAppAsks() {
       await until(tester, find.byType(LockPage));
       expect(find.byType(LockPage), findsOne);
       expect(find.byType(AppFrame), findsNothing);
+      expect(find.byType(Banner), findsNothing, reason: 'no mark');
       debugPrint('JOURNEYS: the lock page is there');
       await until(
         tester,
@@ -562,6 +563,7 @@ void realAppAsks() {
       );
       debugPrint('JOURNEYS: the real app is open');
       await until(tester, find.byType(AppFrame));
+      expect(find.byType(Banner), findsNothing, reason: 'no mark');
     },
   );
 }
@@ -581,6 +583,7 @@ void testAppNeverAsks() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await see(tester, 'Watchlist');
+    expect(tester.widget<Banner>(find.byType(Banner)).message, 'TEST');
   });
 }
 

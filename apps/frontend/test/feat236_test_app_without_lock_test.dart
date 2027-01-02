@@ -22,7 +22,11 @@ import 'package:flutter_test/flutter_test.dart';
 const releaseRun = bool.fromEnvironment('DKBT_RELEASE_RUN');
 
 const testApp = 'com.dkbondtracker.app.test';
+const devApp = 'com.dkbondtracker.app.dev';
 const realApp = 'com.dkbondtracker.app';
+
+/// The builds that are not the real app, each with its ribbon.
+const marked = {testApp: 'TEST', devApp: 'DEV'};
 
 /// Every other start: the real app, no word, and words that only look like the TEST app.
 const locked = [
@@ -32,6 +36,9 @@ const locked = [
   ['$testApp.more'],
   ['more.$testApp'],
   ['com.dkbondtracker.app.Test'],
+  ['com.dkbondtracker.app.develop'],
+  ['com.dkbondtracker.app.staging'],
+  [testApp, devApp],
   [' $testApp'],
   ['test'],
   [realApp, testApp],
@@ -72,25 +79,48 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The words of every ribbon on the page; the real app has none.
+  List<String> ribbons(WidgetTester tester) => [
+    for (final one in tester.widgetList<Banner>(find.byType(Banner)))
+      one.message,
+  ];
+
   test('FEAT236 XC9 TC35 only the exact id of the TEST app has no lock', () {
-    expect(opensWithoutLock([testApp]), isTrue);
+    for (final MapEntry(key: id, value: name) in marked.entries) {
+      expect(opensWithoutLock([id]), isTrue, reason: id);
+      expect(ribbonOf([id]), name);
+    }
     for (final words in locked) {
       expect(opensWithoutLock(words), isFalse, reason: '$words');
+      expect(ribbonOf(words), isNull, reason: '$words');
     }
   });
 
-  testWidgets('FEAT236 XC9 TC36 the TEST app never shows the lock page', (
-    tester,
-  ) async {
-    await open(tester, [testApp]);
-    expect(find.byType(LockPage), findsNothing, reason: 'the first picture');
-    await tester.pumpAndSettle();
-    expect(find.byType(AppFrame), findsOneWidget);
-    await leaveAndComeBack(tester);
-    expect(find.byType(LockPage), findsNothing, reason: 'after coming back');
-    expect(find.byType(AppFrame), findsOneWidget);
-    expect(asked, 0, reason: 'Android is never asked');
-  });
+  for (final MapEntry(key: id, value: name) in marked.entries) {
+    testWidgets(
+      'FEAT236 XC10 TC36 TC46 no lock page and the ribbon $name: $id',
+      (tester) async {
+        await open(tester, [id]);
+        expect(ribbons(tester), [name], reason: 'the first picture');
+        expect(
+          find.byType(LockPage),
+          findsNothing,
+          reason: 'the first picture',
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(AppFrame), findsOneWidget);
+        await leaveAndComeBack(tester);
+        expect(
+          find.byType(LockPage),
+          findsNothing,
+          reason: 'after coming back',
+        );
+        expect(find.byType(AppFrame), findsOneWidget);
+        expect(ribbons(tester), [name]);
+        expect(asked, 0, reason: 'Android is never asked');
+      },
+    );
+  }
 
   // No owner's switch is set here, so nothing says otherwise.
   for (final words in locked) {
@@ -106,6 +136,7 @@ void main() {
         await leaveAndComeBack(tester);
         expect(find.byType(LockPage), findsOneWidget, reason: '$words');
         expect(asked, 2, reason: '$words');
+        expect(ribbons(tester), isEmpty, reason: 'no mark: $words');
       },
     );
   }
@@ -171,6 +202,7 @@ void main() {
       expect(find.byType(AppFrame), findsOneWidget);
       expect(find.byType(LockPage), findsNothing);
       expect(questions, isEmpty);
+      expect(ribbons(tester), ['TEST']);
     },
   );
 
@@ -186,6 +218,7 @@ void main() {
       await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
       expect(questions, ['authenticate', 'authenticate']);
+      expect(ribbons(tester), isEmpty, reason: 'the real app has no mark');
       expect(find.byType(LockPage), findsNothing);
       expect(find.byType(AppFrame), findsOneWidget);
     },
