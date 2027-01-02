@@ -467,6 +467,15 @@ def test_FEAT237_XC18_TC134_an_end_date_stays_while_the_page_of_the_bond_is_miss
     assert phone.fetch(says("indiabondinfo"), earlier).facts.maturity_on == d(1, 1, 2030), "the page came back"
 
 
+def test_FEAT237_XC18_TC134_a_later_end_date_shows_behind_an_earlier_one(phone):
+    """India Bond Info is silent for its end date: the first website in the order says an earlier day, the next a later."""
+    phone.fetch(says("indiabondinfo", maturity_on=d(1, 1, 2031)))
+    missing = says("indiabondinfo", unread=ON_THE_BOND_PAGE)
+    earlier, later = says("nsdl", maturity_on=d(1, 1, 2030)), says("bse", maturity_on=d(1, 1, 2032))
+    found = phone.fetch(missing, earlier, later)
+    assert (found.facts.maturity_on, found.given_by["maturity_on"]) == (d(1, 1, 2032), "bse")
+
+
 @pytest.mark.parametrize(
     ("name", "warning", "other"),
     [("secured", False, True), ("can_end_early", True, False)],
