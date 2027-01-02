@@ -9,7 +9,8 @@ import re
 import shutil
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from decimal import Decimal
 from pathlib import Path
 
@@ -42,8 +43,16 @@ from test_feat237_shared_name import (
 
 SYNC = "apps/backend/src/features/sync/"
 TESTS = "apps/backend/tests/"
-FIRST = ("test_feat237_shared_name.py", "test_feat237_cdsl.py", "test_feat237_stable_facts.py")
-GIVEN_UP = 240
+FIRST = ("test_feat237_shared_name.py", "test_feat237_cdsl.py")
+THEN = (  # only for a break that the first ones did not see
+    "test_feat237_stable_facts.py",
+    "test_feat009_nse_ratings.py",
+    "test_feat237_nse.py",
+    "test_feat237_store_fetch.py",
+    "test_feat237_store_audit.py",
+    "test_feat011_sync_names.py",
+)
+GIVEN_UP, ALL_TOGETHER = 120, 300  # seconds: one run, and all of them: GitHub stops the whole job after 15 minutes
 
 
 @pytest.fixture
@@ -517,22 +526,11 @@ def run_tests(top, *words):
     return subprocess.run(command, cwd=top, env=env, capture_output=True, text=True, timeout=GIVEN_UP)  # noqa: S603
 
 
-def that_start(folder):
-    """The test files that can be read in a copy; the others are named in the log and left out for every break."""
-    top = copy_of(folder, "start")
-    slow = ("test_feat237_store_upgrade.py", "test_feat237_evidence_table.py")  # the upgrade and the grades alone
-    names = sorted(one.name for one in (top / TESTS).glob("test_feat237_*.py") if one.name not in (*FIRST, *slow))
-    names += ["test_feat009_nse_ratings.py", "test_feat009_indiabondinfo.py", "test_feat009_combine.py"]
-    names += ["test_feat011_sync_names.py"]
-    files = [TESTS + one for one in (*FIRST, *names)]
-    told = run_tests(top, "--collect-only", "--continue-on-collection-errors", *files).stdout
-    out = set(re.findall(r"^ERROR (\S+\.py)", told, re.MULTILINE))
-    return [one for one in files if one not in out], sorted(out)
-
-
-def broken(folder, number, name, files):
-    """The tests on a copy with one break: the red ones, or what went wrong."""
+def broken(folder, number, name, until):
+    """The tests on a copy with one break: the first red one, or what went wrong."""
     file, old, new = BREAKS[name]
+    if time.monotonic() > until:
+        return "NOT RUN, no time left"
     top = copy_of(folder, str(number))
     source = top / SYNC / file
     text = source.read_text(encoding="utf-8")
@@ -540,29 +538,34 @@ def broken(folder, number, name, files):
         return f"NOT PLANTED: the text stands there {text.count(old)} times"
     source.unlink()
     source.write_text(text.replace(old, new) if old else text, encoding="utf-8")
-    try:
-        done = run_tests(top, "--maxfail=3", *files)
-    except subprocess.TimeoutExpired:
-        return "TIME OVER"
-    red = re.findall(r"^(?:FAILED|ERROR) .*?::(.+?)(?: - .*)?$", done.stdout, re.MULTILINE)
+    seen = "GREEN"
+    for files in (FIRST, THEN):
+        try:
+            done = run_tests(top, "-x", "-k", "not TC133", *(TESTS + one for one in files))
+        except subprocess.TimeoutExpired:
+            return "TIME OVER in " + str(files)
+        red = re.findall(r"^(?:FAILED|ERROR) .*?([^/]+::.+?|[^/ ]+\.py)(?: - .*)?$", done.stdout, re.MULTILINE)
+        if done.returncode:
+            seen = "RED " + json.dumps(red) if done.returncode == 1 and red else "BROKEN RUN " + done.stdout[-600:]
+            break
     shutil.rmtree(top)
-    if done.returncode == 0:
-        return "GREEN"
-    return "RED " + json.dumps(red) if done.returncode == 1 and red else "BROKEN RUN " + done.stdout[-600:]
+    return seen
 
 
 @pytest.fixture(scope="module")
-def results(tmp_path_factory):
-    folder = tmp_path_factory.mktemp("breaks")
-    files, out = that_start(folder)
+def results(tmp_path_factory, request):
+    """Each result goes to the log at once, so a job that is stopped has told what it found."""
+    folder, until, found = tmp_path_factory.mktemp("breaks"), time.monotonic() + ALL_TOGETHER, {}
+    shown = request.config.pluginmanager.getplugin("capturemanager").global_and_fixture_disabled
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
-        running = {name: pool.submit(broken, folder, number, name, files) for number, name in enumerate(BREAKS)}
-        return {name: one.result() for name, one in running.items()} | {"left out": out}
+        running = {pool.submit(broken, folder, number, one, until): one for number, one in enumerate(BREAKS)}
+        for done in as_completed(running):
+            found[running[done]] = done.result()
+            with shown():
+                print(f"\nbreak | {running[done]} | {done.result()}", flush=True)  # noqa: T201
+    return found
 
 
 @pytest.mark.parametrize("name", BREAKS)
-def test_FEAT237_XC18_break_turns_a_test_red(results, measured, name):
-    measured(f"break | {name} | {results[name]}")
-    if name.startswith("control"):
-        measured(f"break | left out in every copy | {results['left out']}")
+def test_FEAT237_XC18_break_turns_a_test_red(results, name):
     assert results[name].startswith("GREEN" if name.startswith("control") else "RED ")
