@@ -46,9 +46,13 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
   bool _asking = false;
   bool _left = false;
 
-  /// The last answer opened the app: until the next one only an empty page is
-  /// shown, so that no lock page flashes at each return.
+  /// The last answer opened the app: while the next one is on its way only an
+  /// empty page is shown, so that no lock page flashes at each return.
   bool _calm = false;
+  bool _looking = false;
+
+  /// The owner came back while Android's question was open: looked up after it.
+  bool _missed = false;
   int _question = 0;
   int _look = 0;
 
@@ -76,7 +80,7 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.detached) {
-      _asking = false;
+      _asking = _missed = false;
       _question++;
       _leave();
     }
@@ -85,12 +89,13 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
     // Only after the app was really left: Android's own unlock window also ends with "resumed".
     if (state == AppLifecycleState.resumed && _left) {
       _left = false;
-      unawaited(_open());
+      _asking ? setState(() => _missed = true) : unawaited(_open());
     }
   }
 
   void _leave() {
     _left = true;
+    _looking = false;
     _look++;
     setState(() => _locked = true);
   }
@@ -105,17 +110,22 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
   /// Opens the app when the setting allows it, else asks.
   Future<void> _open() async {
     if (_asking || !_locked || !mounted || widget.nothingPrivate) return;
-    final look = ++_look;
+    final look = ++_look, question = _question;
+    _looking = true;
     var open = false;
     try {
       open = await widget.mayOpen().timeout(AppLock.wait);
     } on Object {
       open = false; // Not read, damaged or no answer: locked.
     }
-    if (look != _look || !_locked || !mounted) return;
-    _calm = open;
-    if (open) return setState(() => _locked = false);
-    await _ask();
+    if (look != _look || !mounted) return;
+    setState(() {
+      _looking = false;
+      _calm = open;
+      if (open) _locked = false;
+    });
+    // Who tapped "Unlock" meanwhile was asked already, also when the answer was no.
+    if (question == _question) await _ask();
   }
 
   Future<void> _ask({bool tapped = false}) async {
@@ -137,8 +147,6 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
     if (yes) {
       _left = false;
       setState(() => _locked = false);
-    } else if (_locked && !_left) {
-      unawaited(_open());
     }
     return yes;
   }
@@ -155,6 +163,8 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
     }
     if (question != _question) return false;
     _asking = false;
+    if (_missed && !yes) unawaited(_open());
+    _missed = false;
     return yes;
   }
 
@@ -173,7 +183,7 @@ class _AppLockState extends State<AppLock> with WidgetsBindingObserver {
           ),
         ),
         if (hidden)
-          _calm
+          _calm && (_looking || _left)
               ? const ColoredBox(color: AppColor.canvas)
               : LockPage(onUnlock: () => _ask(tapped: true)),
       ],
