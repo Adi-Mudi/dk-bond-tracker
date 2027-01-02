@@ -25,8 +25,13 @@ NUMBER = "5211"  # of the app before, of ours and of the app that comes back
 PIN = "1111"
 NODE = re.compile(r'<node((?:[^">]|"[^"]*")*)>')
 OURS = "files/journeys/"
-# What may change outside: the engine that each app unpacks for itself, and what Android writes.
-UNPACKED, ANDROID = "files/flet/", ("cache/", "code_cache/", "files/profileInstalled", "files/profileinstaller")
+# What may change outside: what each app unpacks for itself (the engine; the pages of a debug build), what Android writes,
+# and a new copy of the public certificate list, which the engine makes at every start, the older app too.
+CERTIFICATES = re.compile(r"files/data/tmp\w+cacert\.pem")
+UNPACKED, ANDROID = (
+    "files/flet/",
+    ("app_flutter/", "cache/", "code_cache/", "files/profileInstalled", "files/profileinstaller"),
+)
 ASKS = re.compile(r"biometric|credential|confirmlock|confirmdevice|keyguard|bouncer|fingerprint", re.IGNORECASE)
 LOCK_WORDS = ("Unlock to view your bonds", "Use PIN", "Enter your PIN", "Confirm your PIN", "Verify it")
 BOND, ISIN, GOAL = "EXAMPLE GARDEN HOUSING LIMITED", "INE000B07017", "House by the sea"
@@ -290,6 +295,7 @@ def same(kept, now, when):
     """Every file of the older app outside its unpacked engine is the same, and nothing of ours lies beside."""
     other = sorted(one for one in {*kept, *now} if kept.get(one) != now.get(one) and not one.startswith(OURS))
     fault = [one for one in other if not one.startswith((UNPACKED, *ANDROID))]
+    fault = [one for one in fault if one in kept or not CERTIFICATES.fullmatch(one)]
     unpacked = [one for one in other if one.startswith(UNPACKED)]
     say(f"{when}: outside {OURS} changed: {len(unpacked)} files of the unpacked engine in {UNPACKED}, and:")
     for one in other:
