@@ -63,6 +63,46 @@ void main() {
     expect(line['fingerprint'], matches(RegExp(r'^[0-9a-f]{12}$')));
   });
 
+  test('PG-19 a name of more than 64 letters leaves nothing in the log', () {
+    for (final length in [1, 63, 64, 65, 66, 128, 129, 400]) {
+      final name = 'first.last+${'n' * length}';
+      for (final (text, stays) in [
+        ('of $name@home.in now', 'of *** now'),
+        ('of me@home.in,$name@home.in now', 'of ***,*** now'),
+        ('of me@home.in-$name@home.in now', 'of ****** now'),
+        // No address: nothing is private, so the text stays.
+        ('of $name now', 'of $name now'),
+        ('of $name@ now', 'of $name@ now'),
+      ]) {
+        expect(ShellLog.maskTrace(text), stays);
+        expect(ShellLog.maskMessage(text), stays);
+      }
+    }
+  });
+
+  test('PG-19 beside a long text the other private values go too', () {
+    final long = 'n' * 100;
+    expect(
+      ShellLog.maskTrace(
+        '$long-INE002A08427-$long ya29.$long 1//$long 1//$long.a@home.in',
+      ),
+      '$long-***-$long *** *** 1//***',
+    );
+  });
+
+  test(
+    'PG-22 a private ISIN stays hidden when a key or a number touches it',
+    () {
+      for (final (text, stays) in [
+        ('INE0A0A0A0B7ya29.abc', '******'),
+        ('INE0A0A0A0B71//abc', '******'),
+        ('12INE0A0A0A0B7', '#***'),
+      ]) {
+        expect(ShellLog.maskMessage(text), stays);
+      }
+    },
+  );
+
   test('the mark of a fault does not depend on the line number', () {
     String mark(String place) => ShellLog.fingerprint(
       'StateError',
