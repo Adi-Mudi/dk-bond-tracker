@@ -90,6 +90,23 @@ finish() {   # finish <part> passed|closed: waits at most 10 minutes for that en
   [ "$end" = "$2" ] || { echo "part $1 should have $2, but it ended: $end"; exit 1; }
 }
 
+killed() {   # killed <part>: Android itself ends the app in the background, as it does when it needs memory
+  for _ in $(seq 1 120); do
+    if [[ "$(log)" == *"JOURNEYS: the app is closed now"* ]]; then break; fi
+    if [[ "$(log)" == *"Some tests failed"* ]] || ! running; then break; fi   # finish says why
+    sleep 2
+  done
+  if [[ "$(log)" == *"JOURNEYS: the app is closed now"* ]]; then
+    "${PHONE[@]}" shell input keyevent HOME
+    for _ in $(seq 1 30); do   # am kill ends only an app that is not in use
+      sleep 2
+      "${PHONE[@]}" shell am kill "$APP"
+      if ! running; then echo "Android ended the app in the background"; break; fi
+    done
+  fi
+  finish "$1" closed
+}
+
 only_an_emulator() {
   [[ "$("${PHONE[@]}" shell 'getprop ro.kernel.qemu; getprop ro.boot.qemu')" == *1* ]] || stop "$DKBT_DEVICE is no emulator: name the installed apk too"
 }
@@ -102,6 +119,7 @@ on_emulator() {
 }
 
 data() { python3 -B "$(dirname "$0")/../../apps/backend/tests/update_data.py" "$@"; }
+bought() { python3 -B "$(dirname "$0")/../../apps/backend/tests/bought_data.py" "$@"; }
 pull() {   # pull <name>: the database of the stopped app, with what it has not yet moved into the main file
   "${SLOW[@]}" exec-out run-as "$APP" cat "files/$1.db" > "$WORK/$2.db"
   if inside "test -s files/$1.db-wal"; then "${SLOW[@]}" exec-out run-as "$APP" cat "files/$1.db-wal" > "$WORK/$2.db-wal"; fi
@@ -124,7 +142,21 @@ older_app() {   # the older app with bonds, a second broker, an own value and an
   "${PHONE[@]}" forward --remove tcp:5055
   "${PHONE[@]}" shell am force-stop "$APP"
   pull bonds before
+  bought add "$WORK/before.db"   # a goal, a bought bond and its payments, which the older app could not make by itself
+  python3 -c 'import sqlite3, sys; sqlite3.connect(sys.argv[1]).execute("PRAGMA wal_checkpoint(TRUNCATE)")' "$WORK/before.db"
+  inside 'rm -f files/bonds.db-wal files/bonds.db-shm'
+  "${PHONE[@]}" shell -T "run-as $APP sh -c 'cat > files/bonds.db'" < "$WORK/before.db"
+  [ "$(inside 'sha256sum files/bonds.db' | cut -d' ' -f1)" = "$(sum "$WORK/before.db")" ] || stop "the bought bond did not arrive whole"
   echo "source files of the engine in the older app: $(inside 'find files/flet/app -name \*.py' | grep -c .)"
+}
+again() {   # the app of today is installed over itself: the goals, bonds and payments of today stay
+  "${PHONE[@]}" shell am force-stop "$APP"
+  pull bonds today
+  "${PHONE[@]}" install -r "$APK"
+  start 10; finish 10 passed
+  "${PHONE[@]}" shell am force-stop "$APP"
+  pull bonds later
+  bought same "$WORK/today.db" "$WORK/later.db"
 }
 update() {
   local copy left
@@ -140,7 +172,10 @@ update() {
   [ -n "$copy" ] || stop "the update left no safety copy"
   pull "$copy" copy
   data compare "$WORK/before.db" "$WORK/after.db" "$WORK/copy.db"
+  start 11; finish 11 passed
   start 6; finish 6 passed
+  start 8; finish 8 passed
+  again
   echo "the update kept everything"
   rm -rf "$WORK"
   finger_test   # last, so that no journey and no update waits for the pages of Android
@@ -276,4 +311,7 @@ start 1; finish 1 passed
 network disable; start 2; finish 2 passed; network enable
 start 3; finish 3 closed
 start 4; finish 4 passed
+start 8; finish 8 passed
+if [ -z "$KEPT" ]; then start 9; killed 9; fi   # on the phone of a person no key is pressed
+start 10; finish 10 passed
 echo "all journeys passed"
