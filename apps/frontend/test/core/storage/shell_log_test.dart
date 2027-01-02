@@ -71,6 +71,8 @@ void main() {
         ShellLog.maskMessage(text);
         ShellLog.maskTrace(text);
         if (clock.elapsed < best) best = clock.elapsed;
+        // A mask that reads letters again: one run says enough.
+        if (clock.elapsed > const Duration(seconds: 1)) break;
       }
       return best;
     }
@@ -91,7 +93,7 @@ void main() {
         'a@b.c-d.',
         '1//',
       ]) {
-        final text = part * (20000 ~/ part.length);
+        final text = part * (10000 ~/ part.length);
         for (final end in ['', ' me@home.in']) {
           expect(
             quickest('${text * 4}$end'),
@@ -103,8 +105,13 @@ void main() {
     });
 
     test('TC-57 a text of 200,000 letters is masked at once', () {
-      for (final sign in ['x', '@', '.', '-']) {
-        final long = sign * 200000;
+      // The shorter text comes first, with its part of the 5 seconds: a mask
+      // that reads letters again is red there and does not hold the run.
+      for (final (sign, letters) in [
+        for (final letters in [20000, 200000])
+          for (final sign in ['x', '@', '.', '-']) (sign, letters),
+      ]) {
+        final long = sign * letters;
         final clock = Stopwatch()..start();
         final told = [
           for (final text in ['$long me@home.in', 'me@home.in $long']) ...[
@@ -112,7 +119,10 @@ void main() {
             ShellLog.maskTrace(text),
           ],
         ];
-        expect(clock.elapsed, lessThan(const Duration(seconds: 5)));
+        expect(
+          clock.elapsed,
+          lessThan(const Duration(seconds: 5) * (letters / 200000)),
+        );
         expect(told.join(), isNot(contains('home.in')));
       }
     });

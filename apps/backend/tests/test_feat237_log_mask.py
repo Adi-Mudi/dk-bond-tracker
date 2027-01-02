@@ -98,10 +98,13 @@ def test_FEAT237_XC17_TC119_four_times_the_text_takes_about_four_times_as_long(p
 @pytest.mark.parametrize("sign", ["x", "@", ".", "-"])
 def test_FEAT237_XC17_TC119_a_text_of_200_000_letters_is_cleaned_at_once(sign):
     """It takes a few hundredths of a second; the old mask needed more than a minute."""
-    began = time.perf_counter()
-    assert log.clean(sign * 200_000 + " me" + MAIL) == sign * 200_000 + " ***"
-    log.error_fields(ValueError(sign * 200_000))
-    assert time.perf_counter() - began < 5
+    # The shorter text comes first, with its part of the 5 seconds: a mask that reads letters again is red there and
+    # does not hold the run.
+    for letters in (20_000, 200_000):
+        began = time.perf_counter()
+        assert log.clean(sign * letters + " me" + MAIL) == sign * letters + " ***"
+        log.error_fields(ValueError(sign * letters))
+        assert time.perf_counter() - began < 5 * letters / 200_000
 
 
 def test_FEAT237_XC17_TC120_everything_that_was_hidden_stays_hidden():
