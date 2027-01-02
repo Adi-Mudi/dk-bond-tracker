@@ -60,7 +60,8 @@ ON_THE_FORM = (
 
 @dataclass(frozen=True)
 class Stored:
-    """`failed`: the websites that failed in this Fetch; their facts stay (task 699)."""
+    """`failed`: the websites that failed in this Fetch; their facts stay (task 699). `name_stays`: the website of the
+    company name is silent and stands before every other one that says it, so it stays."""
 
     facts: SourceFacts
     sources: Mapping[str, str]
@@ -69,6 +70,7 @@ class Stored:
     ratings: tuple[Sentence, ...] = ()
     said_on: Mapping[str, dt.date] = field(default_factory=dict)
     failed: frozenset[str] = frozenset()
+    name_stays: bool = False
 
 
 @dataclass(frozen=True)
@@ -183,6 +185,7 @@ def join_facts(
     days = coming(facts.call_days or (), day) if facts.can_end_early else None
     facts = replace(facts, call_days=days)
     kept = {name for name in kept if getattr(facts, name) not in (None, "unknown")}
+    kept -= set() if sources.get("company") else {"company"}  # no website said it for this bond, so none is down
     return facts, sources, kept | {"secured"} if kept & set(COVER) else kept, told
 
 

@@ -2,25 +2,32 @@
 read, and the facts of a rating agency that nobody asked (FEAT-237 XC-18, task 699)."""
 
 import datetime as dt
+import itertools
 import json
+import random
 from decimal import Decimal
 
 import pytest
+import test_feat009_nse_ratings as nse_ratings
+import test_feat009_sellers as sellers
 import test_feat237_cdsl as cdsl
 import web_double
-from backend.src.features.sync import joining
+from backend.src.features.sync import joining, repository
 from backend.src.features.sync.rules import SourceFacts, SourceFailed, Subject
 from backend.src.shared.errors import UpstreamFailed
 from backend.src.shared.ids import new_id
 from sources import ask
-from stored import ISIN, Phone, d, says
+from sources import engine as engine_of
+from stored import ISIN, READY, Phone, d, says, whole_bond
 from test_feat009_bondcentral import SAME_BONDS
 from test_feat009_indiabondinfo import website as india_bond_info
+from test_feat009_sellers import html
 
 SECOND = "INE000X07011"  # another bond of the same issuer
 ALPHA, BETA = "Alpha Limited", "Beta Limited"
 NEXT_DAY = dt.timedelta(hours=13)  # a bond that was only looked up stays 24 hours
 FAILS = SourceFailed("timeout")
+NO_WARNINGS = frozenset({"secured", "can_end_early", "call_days", "no_end_date"})  # CDSL with only its short page
 
 
 @pytest.fixture
@@ -33,7 +40,7 @@ def name_of(phone, isin):
     row = "SELECT c.company_name, b.field_sources, b.field_days FROM bond_instrument b"
     row += " JOIN issuer_company c ON c.id = b.issuer_company_id WHERE b.isin = ?"
     name, sources, days = phone.rows(row, isin)[0]
-    return name, json.loads(sources).get("company_name"), json.loads(days).get("company_name")
+    return name, json.loads(sources).get("company_name"), json.loads(days or "{}").get("company_name")
 
 
 def called(website, name, isin=ISIN):
@@ -47,27 +54,50 @@ def second(phone, name=BETA, **others):
 # (1) one name for all bonds of an issuer
 
 
-@pytest.mark.parametrize("saved", [False, True], ids=["new", "saved already with NSDL"])
-@pytest.mark.parametrize("kind", ["timeout", "blocked", "layout_changed"])
-def test_FEAT237_XC18_TC138_the_shared_name_stays_while_a_website_of_any_bond_is_silent(phone, saved, kind):
+KINDS = pytest.mark.parametrize("kind", ["timeout", "blocked", "layout_changed"])
+SAVED = pytest.mark.parametrize("saved", [False, True], ids=["new", "saved already with NSDL"])
+
+
+@SAVED
+@KINDS
+def test_FEAT237_XC18_TC138_a_website_before_the_silent_one_changes_the_shared_name(phone, saved, kind):
     if saved:
         second(phone, ALPHA)
     phone.fetch(called("cdsl", ALPHA))
     phone.now += NEXT_DAY
     found = second(phone, cdsl=SourceFailed(kind))
-    assert (found.facts.company, found.given_by["company"], found.said_on["company"]) == (ALPHA, "cdsl", d(20))
-    assert "company" in found.older
-    assert name_of(phone, ISIN) == name_of(phone, SECOND) == (ALPHA, "cdsl", "2026-12-20")
+    assert (found.facts.company, found.given_by["company"], found.said_on["company"]) == (BETA, "nsdl", d(21))
+    assert "company" not in found.older
+    assert name_of(phone, SECOND) == (BETA, "nsdl", "2026-12-21")
+    assert name_of(phone, ISIN) == (BETA, None, None), "no website said this name for the first bond yet"
+    told = [("company_name", ALPHA, BETA, "nsdl")] if saved else []
+    assert phone.history("company_name") == told, "a new bond has no history"
+
+
+@SAVED
+@KINDS
+def test_FEAT237_XC18_TC138_a_website_after_the_silent_one_changes_no_shared_name(phone, saved, kind):
+    if saved:
+        second(phone, ALPHA)
+    phone.fetch(called("cdsl", ALPHA))
+    phone.now += NEXT_DAY
+    found = phone.fetch(called("bse", BETA, SECOND), isin=SECOND, cdsl=SourceFailed(kind))
+    assert (found.facts.company, "company" in found.older) == (ALPHA, saved)
+    assert name_of(phone, ISIN) == (ALPHA, "cdsl", "2026-12-20")
+    assert name_of(phone, SECOND) == ((ALPHA, "nsdl", "2026-12-20") if saved else (ALPHA, None, None))
     assert phone.history("company_name") == []
 
 
-def test_FEAT237_XC18_TC138_the_shared_name_changes_with_its_website_on_every_bond(phone):
+def test_FEAT237_XC18_TC138_a_changed_name_has_no_website_on_the_other_bonds_until_they_answer(phone):
     phone.fetch(called("cdsl", ALPHA))
     phone.now += NEXT_DAY
     assert second(phone).facts.company == BETA, "CDSL does not know the second bond: it is not silent"
-    assert name_of(phone, ISIN) == name_of(phone, SECOND) == (BETA, "nsdl", "2026-12-21")
-    phone.fetch(called("bse", "Gamma Limited"), cdsl=FAILS)
-    assert name_of(phone, SECOND)[:2] == ("Gamma Limited", "bse"), "CDSL no longer gives the name that is shown"
+    assert name_of(phone, SECOND) == (BETA, "nsdl", "2026-12-21")
+    assert name_of(phone, ISIN) == (BETA, None, None)
+    found = phone.fetch(called("bse", "Gamma Limited"), cdsl=FAILS)
+    assert (found.facts.company, "company" in found.given_by, found.older) == (BETA, False, ())
+    assert name_of(phone, ISIN) == (BETA, None, None), "CDSL stands before BSE and can still say a name"
+    assert phone.fetch(called("bse", BETA), cdsl=FAILS).given_by["company"] == "bse"
 
 
 def test_FEAT237_XC18_TC138_a_name_that_is_only_written_another_way_moves_no_website(phone):
@@ -88,10 +118,11 @@ def test_FEAT237_XC18_TC138_a_website_that_says_the_shared_name_today_stays_its_
     assert name_of(phone, ISIN) == (ALPHA, "cdsl", "2026-12-20")
 
 
-def test_FEAT237_XC18_TC138_a_bond_without_a_name_of_its_own_shows_who_gave_the_shared_one(phone):
+def test_FEAT237_XC18_TC138_a_bond_that_no_website_named_shows_the_shared_name_without_a_website(phone):
     phone.fetch(called("cdsl", ALPHA))
     found = phone.fetch(says("bse", isin=SECOND, coupon_percent=Decimal(9)), isin=SECOND)
-    assert (found.facts.company, found.given_by["company"], found.said_on["company"]) == (ALPHA, "cdsl", d(20))
+    assert (found.facts.company, "company" in found.given_by, "company" in found.said_on) == (ALPHA, False, False)
+    assert found.older == ()
 
 
 def test_FEAT237_XC18_TC138_of_two_silent_websites_each_bond_keeps_its_own(phone):
@@ -125,28 +156,315 @@ def test_FEAT237_XC18_TC138_a_bond_of_another_issuer_and_an_empty_one_are_left_a
     assert phone.rows("SELECT field_sources, field_days FROM bond_instrument WHERE isin = ?", empty) == [(None, None)]
 
 
+def test_FEAT237_XC18_TC138_a_new_bond_waits_for_the_silent_website_of_the_name(phone):
+    phone.fetch(called("cdsl", ALPHA))
+    found = phone.fetch(called("bse", BETA, SECOND), isin=SECOND, cdsl=FAILS)
+    assert (found.facts.company, "company" in found.given_by, found.older) == (ALPHA, False, ())
+    assert phone.fetch(called("bse", BETA, SECOND), isin=SECOND).facts.company == BETA, "CDSL does not know this bond"
+
+
+def test_FEAT237_XC18_TC138_the_shown_website_changes_its_name_also_beside_a_silent_one(phone):
+    phone.fetch(called("bse", ALPHA))
+    assert phone.fetch(called("bse", BETA), cdsl=FAILS).facts.company == BETA
+    assert phone.fetch(called("nsdl", ALPHA), bse=FAILS).facts.company == BETA, "silent itself, nobody else changes it"
+    assert phone.fetch(called("nsdl", ALPHA), says("bse")).facts.company == ALPHA, "it answered without a name"
+
+
+def test_FEAT237_XC18_TC138_the_first_website_that_says_the_name_is_shown(phone):
+    phone.fetch(called("cdsl", ALPHA))
+    phone.now += NEXT_DAY
+    found = phone.fetch(called("bse", ALPHA), cdsl=FAILS)
+    assert (found.given_by["company"], found.said_on["company"], found.older) == ("cdsl", d(20), ())
+    found = phone.fetch(called("nsdl", "ALPHA LTD"), called("bse", ALPHA), cdsl=FAILS)
+    assert (found.facts.company, found.given_by["company"], found.said_on["company"]) == (ALPHA, "nsdl", d(21))
+    assert phone.history("company_name") == []
+
+
+def test_FEAT237_XC18_TC138_an_agency_gives_no_name_and_nobody_waits_for_it(phone):
+    phone.fetch(called("grip", ALPHA))
+    phone.run("UPDATE bond_instrument SET field_sources = json_remove(field_sources, '$.company_name')")
+    found = phone.fetch(called("crisil", "Gamma Limited"), called("ezbond", ALPHA), care=FAILS)
+    assert (found.facts.company, found.given_by["company"]) == (ALPHA, "ezbond")
+    phone.run("UPDATE bond_instrument SET field_sources = json_set(field_sources, '$.company_name', 'care')")
+    assert phone.fetch(called("ezbond", BETA), care=FAILS).facts.company == BETA
+
+
+def of_the_old_app(phone, *isins):
+    """Bonds as the first start leaves them: every fact is of the old app."""
+    for isin in isins:
+        phone.fetch(called("cdsl", ALPHA, isin), isin=isin)
+    phone.run("""UPDATE bond_instrument SET field_sources = '{"all": "oldApp"}', field_days = NULL""")
+
+
+def test_FEAT237_XC18_TC138_a_name_of_the_old_app_waits_for_nobody(phone):
+    of_the_old_app(phone, ISIN, SECOND)
+    found = phone.fetch(called("bse", BETA), cdsl=FAILS)
+    assert (found.facts.company, found.given_by["company"]) == (BETA, "bse")
+
+
+def test_FEAT237_XC18_TC138_a_cleared_bond_of_the_old_app_waits_like_any_other(phone):
+    of_the_old_app(phone, ISIN, SECOND)
+    phone.fetch(called("nsdl", BETA))
+    assert name_of(phone, SECOND)[0] == BETA
+    found = phone.fetch(called("bse", "Gamma Limited", SECOND), isin=SECOND, cdsl=FAILS)
+    assert (found.facts.company, "company" in found.given_by, found.older) == (BETA, False, ())
+    found = second(phone, BETA)
+    assert (found.given_by["company"], name_of(phone, ISIN)[:2]) == ("nsdl", (BETA, "nsdl"))
+
+
+@pytest.mark.parametrize("old_app", [False, True], ids=["of a website", "of the old app"])
+def test_FEAT237_XC18_TC138_a_cleared_bond_is_not_marked_as_old(phone, old_app):
+    if old_app:
+        of_the_old_app(phone, ISIN, SECOND)
+    else:
+        phone.fetch(called("cdsl", ALPHA))
+    second(phone)
+    found = phone.fetch(says("bse", issuer_type="ncd"), cdsl=FAILS)
+    assert (found.facts.company, "company" in found.given_by, found.older) == (BETA, False, ())
+
+
+def test_FEAT237_XC18_TC138_a_name_left_out_by_B1_makes_no_website_silent(engine):
+    """Another company in the Portfolio has the name: the next website after the one that said it decides."""
+    other = "INE111Y01234"
+    engine.saved(whole_bond("nsdl", isin=other, company="Taken Limited"), isin=other)
+    phone = engine.phone
+    phone.fetch(called("cdsl", ALPHA))
+    found = phone.fetch(called("nsdl", "Taken Limited"), called("bse", BETA), cdsl=FAILS)
+    assert found.facts.company == ALPHA, "CDSL is silent, and it stands before BSE"
+    found = phone.fetch(called("nsdl", "Taken Limited"), called("cdsl", "Taken Limited"), called("bse", BETA))
+    assert (found.facts.company, found.given_by["company"]) == (BETA, "bse")
+
+
+def test_FEAT237_XC18_TC138_an_empty_name_is_filled_by_the_first_that_answers(phone):
+    phone.fetch(says("bse"))
+    found = phone.fetch(called("bse", BETA), called("grip", ALPHA), cdsl=FAILS)
+    assert (found.facts.company, found.given_by["company"]) == (BETA, "bse")
+
+
+FAULT = web_double.Response(503, text="Try again later")
+NSE_BOND = nse_ratings.IN_FILE
+
+
+def nse(ratings=None, bonds=nse_ratings.REPORTS):
+    """What the reader of NSE makes of its two pages."""
+    rows = [nse_ratings.row(CompanyName=BETA)] if ratings is None else ratings
+    return lambda: ask("nse", Subject(NSE_BOND), nse_ratings.website(rows, reports=bonds))[0]
+
+
+def test_FEAT237_XC18_TC138_nse_is_silent_for_the_name_only_without_its_ratings_page(phone):
+    def beside(page):
+        return phone.fetch(called("bse", "Gamma Limited", NSE_BOND), isin=NSE_BOND, nse=page).facts.company
+
+    other = NSE_BOND[:9] + "999"
+    phone.fetch(called("bse", ALPHA, other), isin=other)
+    assert beside(nse(ratings=FAULT)) == ALPHA, "the bond file came, the page with the name did not"
+    assert beside(nse(bonds=FAULT)) == BETA, "the page with the name came, the bond file did not"
+    assert beside(nse(ratings=FAULT)) == BETA, "the shown website is silent"
+
+
+def test_FEAT237_XC18_TC138_nse_without_its_bond_file_answers_for_the_name(phone):
+    """Its ratings page does not know the bond, so NSE fails as a whole, but not for the name."""
+    other = NSE_BOND[:9] + "999"
+    phone.fetch(called("nsdl", ALPHA, other), isin=other)
+    found = phone.fetch(called("bse", BETA, NSE_BOND), isin=NSE_BOND, nse=nse(ratings=[], bonds=FAULT))
+    assert found.facts.company == BETA
+
+
+def test_FEAT237_XC18_TC138_the_details_page_of_cdsl_comes_and_goes_with_one_name(phone):
+    """Its two pages write the company in two ways: "REC LIMITED" and the old name of the company."""
+    short = ask(cdsl.NAME, cdsl.BOND, cdsl.website(only_the("summary.html")))[0]
+    both = ask(cdsl.NAME, cdsl.BOND, cdsl.website())[0]
+    for answer in (both, short, both, short):
+        found = phone.fetch(answer, isin=cdsl.BOND.isin)
+        assert (found.facts.company, found.given_by["company"]) == ("REC LIMITED", "cdsl")
+    assert phone.history("company_name") == []
+    details = ask(cdsl.NAME, cdsl.BOND, cdsl.website(only_the("details.html")))[0]
+    assert (details.company, details.series) == (None, "114"), "its short page does not show this bond"
+
+
+@pytest.mark.parametrize("order", list(itertools.permutations(range(4))), ids=lambda order: "".join(map(str, order)))
+def test_FEAT237_XC18_TC138_no_order_of_four_bonds_takes_a_name_back(phone, order):
+    """Three websites give each bond three names; each fails and comes back, and each bond is removed once."""
+    chance = random.Random(repr(order))  # noqa: S311 - a fixed seed, no secret
+    isins = [f"INE000X0{number}019" for number in range(4)]
+    sites = {"nsdl": "Gamma Limited", "cdsl": ALPHA, "bse": BETA}
+    names = []
+
+    def look(isin):
+        silent = dict.fromkeys(chance.sample(list(sites), chance.randrange(3)), FAILS)
+        said = [called(site, name, isin) for site, name in sites.items() if site not in silent]
+        names.append(phone.fetch(*said, isin=isin, **silent).facts.company)
+
+    for place in order:
+        look(isins[place])
+    for place in order:
+        with phone.database.write("fetch") as conn:
+            assert repository.drop_bond(conn, repository.bond_id(conn, isins[place]))
+        for isin in chance.sample(isins, 4):
+            look(isin)
+    place = [list(sites.values()).index(name) for name in names]
+    assert place == sorted(place, reverse=True), "only to a website that stands before, and never back"
+
+
 # (2) a website whose page with the warnings cannot be read
 
 
-def unreadable(file, page):
-    return page if file == "summary.html" else "<html>search</html>"
+def only_the(name):
+    """CDSL with one page; in place of the other one comes its search form."""
+    return lambda file, page: page if file == name else "<html>search</html>"
 
 
-def test_FEAT237_XC18_TC139_cdsl_says_when_its_page_with_the_warnings_is_missing():
-    short, _ = ask(cdsl.NAME, cdsl.BOND, cdsl.website(unreadable))
-    full, _ = ask(cdsl.NAME, cdsl.BOND, cdsl.website())
-    assert (short.coupon_percent, short.partly, full.partly) == (Decimal("8.82"), True, False)
+QUARTERLY = Subject(SAME_BONDS["quarterly"][0])
+NOT_FOUND = web_double.Response(400, text="No Record Found")
+ON_THE_BOND_PAGE = frozenset({"secured", "payment_rank", "no_end_date", "maturity_on"})
+WHOLE_ANSWER = "without this page the website gives no answer at all"
+PAGES = {  # what a website cannot say without this page
+    "indiabondinfo": {
+        "issuer": WHOLE_ANSWER,
+        "instrument": ON_THE_BOND_PAGE,
+        "coupon": frozenset({"can_end_early", "call_days"}),
+        "ratings": frozenset(),
+        "listing": frozenset(),
+    },
+    "cdsl": {"summary": frozenset(), "details": NO_WARNINGS},
+    "nse": {
+        "reports": frozenset({"no_end_date"}),
+        "bonds": frozenset({"no_end_date"}),
+        "ratings": frozenset({"company"}),
+    },
+    "bondcentral": {"security": WHOLE_ANSWER},
+    "indiabonds": {"search": WHOLE_ANSWER, "bond": WHOLE_ANSWER},
+    "nsdl": {"search": WHOLE_ANSWER},
+    "bse": {"bonds": WHOLE_ANSWER},
+    "grip": {"bond": WHOLE_ANSWER},
+    "ezbond": {"list": WHOLE_ANSWER, "bond": WHOLE_ANSWER},
+    "goldenpi": {"bond": WHOLE_ANSWER},
+}
+WHOLE = {  # a bond and every page of it
+    "indiabondinfo": (QUARTERLY, india_bond_info("quarterly")),
+    "cdsl": (cdsl.BOND, cdsl.website()),
+    "nse": (Subject(NSE_BOND), nse_ratings.website([nse_ratings.row()])),
+}
 
 
-def test_FEAT237_XC18_TC139_india_bond_info_without_its_page_of_the_bond_too():
-    bond, saved = Subject(SAME_BONDS["quarterly"][0]), india_bond_info("quarterly")
+def without(website, page, missing):
+    """The answers of a website with this answer in place of one page."""
+    path, answer = engine_of(website).config.pages[page].path, WHOLE[website][1]
 
-    def without_the_bond(request):
-        found = saved(request)
-        missing = web_double.Response(400, text="No Record Found")
-        return missing if b'"instrumentsVo"' in found.content else found
+    def is_it(request):  # the bond file of NSE has a new name every day
+        return request.url.path.endswith(".csv") if "{" in path else request.url.path == path
 
-    assert [ask("indiabondinfo", bond, one)[0].partly for one in (saved, without_the_bond)] == [False, True]
+    return lambda request: missing if is_it(request) else answer(request)
+
+
+def test_FEAT237_XC18_TC139_the_table_names_every_page_of_every_website():
+    asked = {name: set(one.config.pages) for name, one in READY.items() if one.config.role == "facts"}
+    assert {name: set(pages) for name, pages in PAGES.items()} == asked, "a new page: which warning does it hold?"
+    alone = {name for name, pages in PAGES.items() if set(pages.values()) == {WHOLE_ANSWER}}
+    assert alone | set(WHOLE) == set(PAGES)
+    for name, (bond, answer) in WHOLE.items():
+        assert ask(name, bond, answer)[0].unread == frozenset(), name
+
+
+@pytest.mark.parametrize("missing", ["fault", "No Record Found", "another page"])
+@pytest.mark.parametrize(("website", "page"), [(name, page) for name in WHOLE for page in PAGES[name]])
+def test_FEAT237_XC18_TC139_each_website_says_what_it_cannot_read_without_a_page(website, page, missing):
+    """A website that fails as a whole is silent for everything, so it says enough too."""
+    gone = {
+        "fault": FAULT,
+        "No Record Found": html(missing, engine_of(website).config.not_found_status or 200),
+        "another page": html("<html>new</html>"),
+    }[missing]
+    try:
+        facts, _ = ask(website, WHOLE[website][0], without(website, page, gone))
+    except SourceFailed:
+        return
+    told = PAGES[website][page]
+    assert facts is None if told == WHOLE_ANSWER else facts.unread == told
+
+
+def test_FEAT237_XC18_TC139_a_website_answers_without_one_of_its_pages():
+    """So that the table is not proved only by websites that fail as a whole."""
+    found = {
+        (website, page): ask(website, WHOLE[website][0], without(website, page, missing))[0].unread
+        for website, page, missing in (
+            ("indiabondinfo", "instrument", NOT_FOUND),
+            ("indiabondinfo", "coupon", NOT_FOUND),
+            ("cdsl", "details", html("No Record Found")),
+            ("nse", "bonds", FAULT),
+            ("nse", "ratings", FAULT),
+        )
+    }
+    assert found == {(website, page): PAGES[website][page] for website, page in found}
+
+
+@pytest.mark.parametrize("missing", ["fault", "No Record Found", "another page"])
+@pytest.mark.parametrize("website", [name for name in PAGES if name not in WHOLE])
+def test_FEAT237_XC18_TC139_a_website_with_one_page_gives_nothing_without_it(website, missing):
+    gone = {
+        "fault": FAULT,
+        "No Record Found": html(missing, engine_of(website).config.not_found_status or 200),
+        "another page": html("<html>new</html>"),
+    }[missing]
+    try:
+        assert ask(website, Subject(sellers.LOW), lambda request: gone)[0] is None
+    except SourceFailed:
+        return
+
+
+@pytest.mark.parametrize("website", ["indiabonds", "ezbond"])
+def test_FEAT237_XC18_TC139_a_listed_bond_without_its_page_fails_as_a_whole(website):
+    """The page of the search came and names the bond; only the page of the bond is missing."""
+    with pytest.raises(SourceFailed):
+        ask(website, Subject(sellers.LOW), sellers.website(website, "low_rating", "No Record Found"))
+
+
+@pytest.mark.parametrize(
+    ("name", "warning", "other", "page"),
+    [
+        ("secured", False, True, "instrument"),
+        ("payment_rank", "perpetual", "senior", "instrument"),
+        ("can_end_early", True, False, "coupon"),
+    ],
+)
+def test_FEAT237_XC18_TC139_india_bond_info_is_silent_for_the_warnings_of_a_missing_page(
+    phone, name, warning, other, page
+):
+    isin = QUARTERLY.isin
+    missing = ask("indiabondinfo", QUARTERLY, without("indiabondinfo", page, NOT_FOUND))[0]
+    taken_back = says("bondcentral", isin=isin, **{name: other})
+    phone.fetch(says("bondcentral", isin=isin, **{name: warning}), isin=isin)
+    assert getattr(phone.fetch(missing, taken_back, isin=isin).facts, name) == warning
+    there = says("indiabondinfo", isin=isin)
+    assert getattr(phone.fetch(there, taken_back, isin=isin).facts, name) == other
+
+
+def test_FEAT237_XC18_TC139_a_call_day_stays_while_the_coupon_page_is_missing(phone):
+    def call(website, year):
+        return says(website, can_end_early=True, call_days=(d(1, 6, year),))
+
+    phone.fetch(call("indiabondinfo", 2028))
+    missing = says("indiabondinfo", unread=frozenset({"can_end_early", "call_days"}))
+    assert phone.fetch(missing, call("cdsl", 2030)).facts.call_days == (d(1, 6, 2028),)
+    assert phone.fetch(missing, call("cdsl", 2027)).facts.call_days == (d(1, 6, 2027),)
+
+
+@pytest.mark.parametrize(
+    ("said", "shown"),
+    [
+        ({"maturity_on": d(1, 1, 2030)}, (d(1, 1, 2031), None, "indiabondinfo")),
+        ({"maturity_on": d(1, 1, 2032)}, (d(1, 1, 2032), None, "nsdl")),
+        ({"no_end_date": True}, (None, True, "nsdl")),
+    ],
+    ids=["earlier", "later", "no end date"],
+)
+def test_FEAT237_XC18_TC134_an_end_date_stays_while_the_page_of_the_bond_is_missing(phone, said, shown):
+    """India Bond Info without its instrument page is silent for the end date it gave (XC-18 (5))."""
+    phone.fetch(says("indiabondinfo", maturity_on=d(1, 1, 2031)))
+    found = phone.fetch(says("indiabondinfo", unread=ON_THE_BOND_PAGE), says("nsdl", **said))
+    assert (found.facts.maturity_on, found.facts.no_end_date, found.given_by["maturity_on"]) == shown
+    earlier = says("nsdl", maturity_on=d(1, 1, 2030))
+    assert phone.fetch(says("indiabondinfo"), earlier).facts.maturity_on == d(1, 1, 2030), "the page came back"
 
 
 @pytest.mark.parametrize(
@@ -156,7 +474,7 @@ def test_FEAT237_XC18_TC139_india_bond_info_without_its_page_of_the_bond_too():
 def test_FEAT237_XC18_TC139_a_page_that_cannot_be_read_takes_no_warning_back(phone, name, warning, other):
     phone.fetch(says("indiabondinfo", **{name: warning}))
     taken_back = says("indiabondinfo", **{name: other})
-    found = phone.fetch(taken_back, says("cdsl", partly=True, coupon_percent=Decimal(8)))
+    found = phone.fetch(taken_back, says("cdsl", unread=NO_WARNINGS, coupon_percent=Decimal(8)))
     assert (getattr(found.facts, name), found.facts.coupon_percent) == (warning, Decimal(8))
     assert getattr(phone.fetch(taken_back, says("cdsl")).facts, name) is other
 
@@ -164,13 +482,13 @@ def test_FEAT237_XC18_TC139_a_page_that_cannot_be_read_takes_no_warning_back(pho
 def test_FEAT237_XC18_TC139_a_date_read_from_a_short_page_does_not_end_a_bond_without_an_end(phone):
     phone.fetch(says("cdsl", no_end_date=True))
     dated = {"maturity_on": d(19, 1, 2031)}
-    assert phone.fetch(says("cdsl", partly=True, **dated)).facts.no_end_date
+    assert phone.fetch(says("cdsl", unread=NO_WARNINGS, **dated)).facts.no_end_date
     assert phone.fetch(says("cdsl", **dated)).facts.maturity_on == d(19, 1, 2031)
 
 
 def test_FEAT237_XC18_TC139_every_other_fact_of_the_short_page_is_used(phone):
     phone.fetch(says("cdsl", coupon_percent=Decimal(9), payout_cycle="monthly"))
-    found = phone.fetch(says("cdsl", partly=True, coupon_percent=Decimal(8)), says("bse", payout_cycle="annual"))
+    found = phone.fetch(says("cdsl", unread=NO_WARNINGS, coupon_percent=Decimal(8)), says("bse", payout_cycle="annual"))
     assert (found.facts.coupon_percent, found.facts.payout_cycle, found.older) == (Decimal(8), "annual", ())
 
 

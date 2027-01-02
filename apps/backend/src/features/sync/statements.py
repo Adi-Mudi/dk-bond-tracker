@@ -76,15 +76,13 @@ UPDATE_BOND = (
     "field_days = :field_days, last_fetched_at = :last_fetched_at"
     " WHERE id = :id"
 )
-NAME_GIVERS = (  # who gave the shared name on each bond of the company; "all" gave every fact without a website of its own
-    "SELECT coalesce(json_extract(field_sources, '$.company_name'), json_extract(field_sources, '$.all')) AS giver,"
-    " max(json_extract(field_days, '$.company_name')) AS day FROM bond_instrument"
-    " WHERE issuer_company_id = ? AND giver NOT IN (SELECT value FROM json_each(?)) GROUP BY giver ORDER BY day DESC, giver"
+SHOWN_FOR_THE_NAME = (  # "all" gave every fact without a website of its own
+    "SELECT DISTINCT coalesce(json_extract(field_sources, '$.company_name'), json_extract(field_sources, '$.all'))"
+    " FROM bond_instrument WHERE issuer_company_id = ?"
 )
-SHARE_NAME_GIVER = (  # a bond that no website named yet shows no website, so it is left alone
-    "UPDATE bond_instrument SET field_sources = json_set(field_sources, '$.company_name', :source),"
-    " field_days = json_set(coalesce(field_days, '{}'), '$.company_name', :day) WHERE issuer_company_id = :company"
-    " AND coalesce(json_extract(field_sources, '$.company_name'), json_extract(field_sources, '$.all')) IS NOT NULL"
+CLEAR_NAME_GIVER = (
+    "UPDATE bond_instrument SET field_sources = json_remove(field_sources, '$.company_name'),"
+    " field_days = json_remove(field_days, '$.company_name') WHERE issuer_company_id = ?"
 )
 TABLES_OF_A_BOND = {
     "source_snapshot": "DELETE FROM source_snapshot WHERE bond_instrument_id = ?",

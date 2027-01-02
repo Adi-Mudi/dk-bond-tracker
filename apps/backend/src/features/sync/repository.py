@@ -14,7 +14,7 @@ from backend.src.features.sync.joining import FACTS, Joined, Moments, Stored
 from backend.src.features.sync.names import name_key
 from backend.src.features.sync.rating_facts import Lowered, Signal
 from backend.src.features.sync.rules import Rating, SourceFacts, grade
-from backend.src.features.sync.steady import NO_WEBSITE
+from backend.src.features.sync.steady import NO_WEBSITE, RATERS
 from backend.src.shared.db import alert_rows
 from backend.src.shared.ids import new_id
 from backend.src.shared.texts import CAME_IN, COMPLETE
@@ -95,15 +95,15 @@ def name_company(conn: sqlite3.Connection, company: str, name: str) -> bool:
     return not taken
 
 
-def name_givers(conn: sqlite3.Connection, company: str) -> dict[str, dt.date | None]:
-    """The websites that gave the name of this company, on any of its bonds, and the last day; the newest first."""
-    found = conn.execute(statements.NAME_GIVERS, (company, json.dumps(NO_WEBSITE)))
-    return {code: as_day(day) for code, day in found}
+def name_of_old_app(conn: sqlite3.Connection, company: str) -> bool:
+    """The old app gave the name, and no bond of this company shows a website for it."""
+    shown = {code for (code,) in conn.execute(statements.SHOWN_FOR_THE_NAME, (company,)) if code}
+    return "oldApp" in shown and shown <= {*NO_WEBSITE, *RATERS}
 
 
-def share_name_giver(conn: sqlite3.Connection, company: str, source: str, day: dt.date) -> None:
-    """The new name shows on every bond of the company, so each of them shows the website and the day of it too."""
-    conn.execute(statements.SHARE_NAME_GIVER, {"company": company, "source": source, "day": day.isoformat()})
+def clear_name_giver(conn: sqlite3.Connection, company: str) -> None:
+    """After a new name: each bond shows it without a website and a day, until a website says it for that bond."""
+    conn.execute(statements.CLEAR_NAME_GIVER, (company,))
 
 
 def bond_id(conn: sqlite3.Connection, isin: str) -> str | None:
